@@ -1,0 +1,23 @@
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+# Build
+/dist
+/coverage
+# Env
+.env
+.env.*.local
+# IDE
+.idea/
+.vscode/
+.DS_Store
+# macOS
+.DS_Store
+# TypeScript build info
+*.tsbuildinfo
+# Husky
+.husky/
+# Misc
+Thumbs.db
