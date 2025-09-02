@@ -1,7 +1,6 @@
+import path from "node:path";
 import dotenv from "dotenv";
-import path from "path";
 
-// Load .env as early as possible
 dotenv.config({ path: path.resolve(process.cwd(), ".env") });
 
 interface EnvConfig {
