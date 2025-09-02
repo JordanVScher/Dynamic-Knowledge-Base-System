@@ -3,6 +3,7 @@ import express from "express";
 import helmet from "helmet";
 import morgan from "morgan";
 import healthRoutes from "./routes/health.routes";
+import topicRoutes from "./routes/topic.routes";
 
 const app = express();
 
@@ -14,5 +15,6 @@ app.use(express.json());
 
 // Routes
 app.use("/health", healthRoutes);
+app.use("/topics", topicRoutes);
 
 export default app;
