@@ -1,9 +1,15 @@
+import cors from "cors";
 import express from "express";
+import helmet from "helmet";
+import morgan from "morgan";
 import healthRoutes from "./routes/health.routes";
 
 const app = express();
 
-// Middleware (optional for now)
+// Middleware
+app.use(helmet());
+app.use(cors({ origin: "*" }));
+app.use(morgan("dev"));
 app.use(express.json());
 
 // Routes
