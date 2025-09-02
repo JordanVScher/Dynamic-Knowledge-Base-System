@@ -1,4 +1,4 @@
-import type { SQLiteConnection } from "../config/db/connection";
+import type { SQLiteConnection } from "../config/db/SQLiteConnection";
 import type { IUser } from "../entities/IUser";
 import { User } from "../entities/User";
 import type { IUserRepository } from "./IUser.repository";
