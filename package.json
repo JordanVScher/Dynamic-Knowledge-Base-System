@@ -9,6 +9,7 @@
 		"build": "tsc -p tsconfig.json",
 		"start": "node dist/index.js",
 		"test": "jest --config jest.config.js --runInBand",
+		"test:coverage": "jest --config jest.config.js --coverage",
 		"lint": "biome check .",
 		"format": "biome format .",
 		"prepare": "husky"
