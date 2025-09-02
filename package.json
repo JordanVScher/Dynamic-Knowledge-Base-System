@@ -8,7 +8,7 @@
 		"dev": "ts-node-dev --respawn --transpile-only src/index.ts",
 		"build": "tsc -p tsconfig.json",
 		"start": "node dist/index.js",
-		"test": "jest --runInBand",
+		"test": "jest --config jest.config.js --runInBand",
 		"lint": "biome check .",
 		"format": "biome format .",
 		"prepare": "husky"
