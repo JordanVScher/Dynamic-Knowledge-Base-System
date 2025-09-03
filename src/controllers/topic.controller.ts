@@ -1,7 +1,10 @@
 import type { Request, Response } from "express";
 import { SQLiteConnection } from "../config/db/SQLiteConnection";
+import { sendError } from "../helpers/errorHandler";
 import { ResourceRepository } from "../repositories/Resource.repository";
 import { TopicRepository } from "../repositories/Topic.repository";
+import { ErrorTypes } from "../responses/ErrorTypes";
+import type { TopicResponse } from "../responses/TopicResponse";
 
 const db = new SQLiteConnection();
 const topicRepo = new TopicRepository(db);
@@ -15,10 +18,10 @@ export class TopicController {
 
 			const topic = topicRepo.findById(id);
 			if (!topic) {
-				return res.status(404).json({ message: "Topic not found" });
+				return sendError(res, ErrorTypes.TOPIC_NOT_FOUND);
 			}
 
-			const response: any = { ...topic };
+			const response: TopicResponse = { ...topic };
 
 			// Include children if requested
 			if (includeChildren === "true") {
@@ -38,7 +41,7 @@ export class TopicController {
 			return res.json(response);
 		} catch (error) {
 			console.error("Error fetching topic:", error);
-			return res.status(500).json({ message: "Internal server error" });
+			return sendError(res, ErrorTypes.INTERNAL_SERVER_ERROR);
 		}
 	};
 }
