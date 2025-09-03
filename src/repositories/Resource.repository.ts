@@ -1,4 +1,5 @@
 import type { SQLiteConnection } from "../config/db/SQLiteConnection";
+import { IResource } from "../entities/IResource";
 import { Resource } from "../entities/Resource";
 import type { IResourceRepository } from "./IResource.repository";
 
@@ -7,6 +8,30 @@ export class ResourceRepository implements IResourceRepository {
 
 	constructor(db: SQLiteConnection) {
 		this.db = db;
+	}
+
+	createMany(resources: Resource[]): void {
+		if (resources.length === 0) return;
+
+		const placeholders = resources
+			.map(() => "(?, ?, ?, ?, ?, ?, ?)")
+			.join(", ");
+
+		const stmt = this.db.prepare(`
+			INSERT INTO resources (id, topicId, url, description, type, createdAt, updatedAt) VALUES ${placeholders}
+		`);
+
+		const values = resources.flatMap((r) => [
+			r.id,
+			r.topicId,
+			r.url,
+			r.description,
+			r.type,
+			r.createdAt.toISOString(),
+			r.updatedAt?.toISOString(),
+		]);
+
+		stmt.run(values);
 	}
 
 	findByTopicId(topicId: string): Resource[] {

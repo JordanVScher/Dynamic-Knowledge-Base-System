@@ -1,9 +1,11 @@
+import { ResourceType } from "./enum/ResourceType";
+
 export interface IResource {
 	id: string;
 	topicId: string;
 	url: string;
 	description?: string;
-	type: "video" | "article" | "pdf";
+	type: ResourceType;
 	createdAt: Date;
 	updatedAt?: Date;
 }

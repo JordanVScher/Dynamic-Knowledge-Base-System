@@ -1,3 +1,4 @@
+import { ResourceType } from "./enum/ResourceType";
 import type { IResource } from "./IResource";
 
 export class Resource implements IResource {
@@ -5,7 +6,7 @@ export class Resource implements IResource {
 	public topicId: string;
 	public url: string;
 	public description?: string;
-	public type: "video" | "article" | "pdf";
+	public type: ResourceType;
 	public readonly createdAt: Date;
 	public updatedAt?: Date;
 
@@ -14,7 +15,7 @@ export class Resource implements IResource {
 		topicId: string;
 		url: string;
 		description?: string;
-		type: "video" | "article" | "pdf";
+		type: ResourceType;
 		createdAt?: Date;
 		updatedAt?: Date;
 	}) {
@@ -28,14 +29,14 @@ export class Resource implements IResource {
 	}
 
 	isVideo(): boolean {
-		return this.type === "video";
+		return this.type === ResourceType.VIDEO;
 	}
 
 	isArticle(): boolean {
-		return this.type === "article";
+		return this.type === ResourceType.ARTICLE;
 	}
 
 	isPdf(): boolean {
-		return this.type === "pdf";
+		return this.type === ResourceType.PDF;
 	}
 }

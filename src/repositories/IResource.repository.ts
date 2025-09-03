@@ -1,6 +1,7 @@
-import type { Resource } from "../entities/Resource";
+import type { IResource } from "../entities/IResource";
 
 export interface IResourceRepository {
-	findByTopicId(topicId: string): Resource[];
+	createMany(resources: IResource[]): void;
+	findByTopicId(topicId: string): IResource[];
 	deleteById(topicId: string): void;
 }

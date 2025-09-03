@@ -1,5 +1,6 @@
 import type { SQLiteConnection } from "../config/db/SQLiteConnection";
 import type { ITopic } from "../entities/ITopic";
+import type { Resource } from "../entities/Resource";
 import { Topic } from "../entities/Topic";
 import type { ITopicRepository } from "./ITopic.repository";
 import type { ResourceRepository } from "./Resource.repository";
@@ -11,6 +12,31 @@ export class TopicRepository implements ITopicRepository {
 	constructor(db: SQLiteConnection, resourceRepo: ResourceRepository) {
 		this.db = db;
 		this.resourceRepo = resourceRepo;
+	}
+
+	create(topic: Topic, resources: Resource[] = []): Topic {
+		this.db.transaction(() => {
+			this.db
+				.prepare(
+					`INSERT INTO topics (id, name, content, version, parentTopicId, createdAt, updatedAt)
+				 VALUES (?, ?, ?, ?, ?, ?, ?)`,
+				)
+				.run(
+					topic.id,
+					topic.name,
+					topic.content,
+					topic.version,
+					topic.parentTopicId,
+					topic.createdAt.toISOString(),
+					topic.updatedAt?.toISOString(),
+				);
+
+			if (resources.length > 0) {
+				this.resourceRepo.createMany(resources);
+			}
+		});
+
+		return topic;
 	}
 
 	findById(id: string): ITopic | null {
