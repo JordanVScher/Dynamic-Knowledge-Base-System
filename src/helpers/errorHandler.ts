@@ -1,4 +1,3 @@
-// src/helpers/errorHandler.ts
 import type { Response } from "express";
 import type { ErrorResponse } from "../responses/ErrorResponse";
 

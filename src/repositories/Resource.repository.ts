@@ -1,5 +1,4 @@
 import type { SQLiteConnection } from "../config/db/SQLiteConnection";
-import { IResource } from "../entities/IResource";
 import { Resource } from "../entities/Resource";
 import type { IResourceRepository } from "./IResource.repository";
 
@@ -32,6 +31,39 @@ export class ResourceRepository implements IResourceRepository {
 		]);
 
 		stmt.run(values);
+	}
+
+	updateMany(resources: Resource[]): void {
+		if (!resources.length) return;
+
+		const placeholders = resources
+			.map(() => "(?, ?, ?, ?, ?, ?, ?)")
+			.join(", ");
+		const values: (string | Date)[] = [];
+
+		resources.forEach((r) => {
+			values.push(
+				r.id,
+				r.topicId,
+				r.url,
+				r.description ?? "",
+				r.type,
+				r.createdAt?.toISOString() ?? new Date().toISOString(),
+				r.updatedAt?.toISOString() ?? new Date().toISOString(),
+			);
+		});
+
+		const sql = `
+    INSERT INTO resources (id, topicId, url, description, type, createdAt, updatedAt)
+    VALUES ${placeholders}
+    ON CONFLICT(id) DO UPDATE SET
+      url = excluded.url,
+      description = excluded.description,
+      type = excluded.type,
+      updatedAt = excluded.updatedAt
+  `;
+
+		this.db.prepare(sql).run(...values);
 	}
 
 	findByTopicId(topicId: string): Resource[] {

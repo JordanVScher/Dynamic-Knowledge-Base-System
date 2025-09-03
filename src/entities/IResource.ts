@@ -1,4 +1,4 @@
-import { ResourceType } from "./enum/ResourceType";
+import type { ResourceType } from "./enum/ResourceType";
 
 export interface IResource {
 	id: string;

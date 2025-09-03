@@ -7,7 +7,6 @@ export interface ITopic {
 	createdAt: Date;
 	updatedAt?: Date;
 
-	// Hierarchy helpers
 	isRoot(): boolean;
 	hasParent(): boolean;
 }

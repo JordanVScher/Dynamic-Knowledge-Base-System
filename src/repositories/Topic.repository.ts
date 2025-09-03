@@ -39,6 +39,26 @@ export class TopicRepository implements ITopicRepository {
 		return topic;
 	}
 
+	update(topic: Topic, resources: Resource[] = []): void {
+		this.db.transaction(() => {
+			this.db
+				.prepare(
+					`UPDATE topics SET name = ?, content = ?, parentTopicId = ?, updatedAt = ? WHERE id = ?`,
+				)
+				.run(
+					topic.name,
+					topic.content,
+					topic.parentTopicId,
+					topic.updatedAt?.toISOString() ?? new Date().toISOString(),
+					topic.id,
+				);
+
+			if (resources.length) {
+				this.resourceRepo.updateMany(resources);
+			}
+		});
+	}
+
 	findById(id: string): ITopic | null {
 		const row = this.db
 			.prepare(
@@ -106,19 +126,16 @@ export class TopicRepository implements ITopicRepository {
 		if (!topic) return;
 
 		this.db.transaction(() => {
-			// 1. Delete child topics recursively
 			const children = this.findChildren(id);
 			for (const child of children) {
 				this.deleteById(child.id);
 			}
 
-			// 2. Delete resources
 			const resources = this.resourceRepo.findByTopicId(id);
 			for (const resource of resources) {
 				this.resourceRepo.deleteById(resource.id);
 			}
 
-			// 3. Delete the topic itself
 			this.db.prepare("DELETE FROM topics WHERE id = ?").run(id);
 		});
 	}

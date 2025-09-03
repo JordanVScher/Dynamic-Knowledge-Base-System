@@ -1,8 +1,13 @@
 import type { Request, Response } from "express";
 import { SQLiteConnection } from "../config/db/SQLiteConnection";
 import type { CreateTopicRequestDTO } from "../dtos/CreateTopicRequestDTO";
-import { Topic } from "../entities/Topic";
-import { buildResourceEntities } from "../factories/resource.factory";
+import type { TopicUpdateDTO } from "../dtos/topic-update.dto";
+import type { Resource } from "../entities/Resource";
+import {
+	bulkCreateResources,
+	bulkUpdateResources,
+} from "../factories/resource.factory";
+import { createTopic, updateTopic } from "../factories/topic.facotry";
 import { sendError } from "../helpers/errorHandler";
 import { sendMessage } from "../helpers/messageHandler";
 import { toTopicResponseDTO } from "../mappers/topic.mapper";
@@ -19,42 +24,75 @@ const topicRepo = new TopicRepository(db, resourceRepo);
 export class TopicController {
 	createTopic = async (req: Request, res: Response) => {
 		try {
-			const {
-				name,
-				content,
-				parentTopicId,
-				resources = [],
-			} = req.body as CreateTopicRequestDTO;
-
-			if (!name)
-				return res.status(400).json({ message: "Topic name is required" });
-
-			if (resources.length > 10) {
-				return res
-					.status(400)
-					.json({ message: "Cannot attach more than 10 resources" });
-			}
-
-			const topic = new Topic({
-				id: crypto.randomUUID(),
-				name,
-				content,
-				parentTopicId: parentTopicId ?? null,
+			const body: CreateTopicRequestDTO = req.body;
+			const topic = createTopic({
+				name: body.name,
+				content: body.content,
+				parentTopicId: body.parentTopicId,
 			});
 
-			const resourceEntities = buildResourceEntities(topic.id, resources ?? []);
+			const resourceEntities = bulkCreateResources(
+				body.resources ?? [],
+				topic.id,
+			);
 
-			await topicRepo.create(topic, resourceEntities);
+			topicRepo.create(topic, resourceEntities);
 
 			const [createdTopic, createdResources] = await Promise.all([
 				topicRepo.findById(topic.id),
 				resourceRepo.findByTopicId(topic.id),
 			]);
 
-			if (!createdTopic) return sendError(res, ErrorTypes.TOPIC_CREATE_FAILURE);
+			if (!createdTopic) {
+				return sendError(res, ErrorTypes.TOPIC_CREATE_FAILURE);
+			}
 
 			const response = toTopicResponseDTO(createdTopic, createdResources);
 			return res.status(201).json(response);
+		} catch (err) {
+			console.error(err);
+			return sendError(res, ErrorTypes.INTERNAL_SERVER_ERROR);
+		}
+	};
+
+	updateTopic = async (req: Request, res: Response) => {
+		try {
+			const topicId = req.params.id;
+			const body: TopicUpdateDTO = req.body;
+
+			const topic = topicRepo.findById(topicId);
+			if (!topic) return res.status(404).json({ message: "Topic not found" });
+
+			updateTopic(topic, body);
+
+			let resourceEntities: Resource[] = [];
+			if (body.resources?.length) {
+				const existingResources = resourceRepo.findByTopicId(topicId);
+
+				const updates = body.resources.map((r) => {
+					const existing = existingResources.find((er) => er.id === r.id);
+					if (!existing)
+						throw new Error(
+							`Resource ${r.id} does not exist or belong to topic ${topicId}`,
+						);
+					return { existing, ...r };
+				});
+
+				resourceEntities = bulkUpdateResources(updates);
+			}
+
+			topicRepo.update(topic, resourceEntities);
+
+			const [updatedTopic, updatedResources] = await Promise.all([
+				topicRepo.findById(topicId),
+				resourceRepo.findByTopicId(topicId),
+			]);
+
+			if (!updatedTopic) {
+				return sendError(res, ErrorTypes.TOPIC_UPDATE_FAILURE);
+			}
+
+			return res.json(toTopicResponseDTO(updatedTopic, updatedResources));
 		} catch (err) {
 			console.error(err);
 			return sendError(res, ErrorTypes.INTERNAL_SERVER_ERROR);
@@ -73,17 +111,14 @@ export class TopicController {
 
 			const response: TopicResponse = { ...topic };
 
-			// Include children if requested
 			if (includeChildren === "true") {
 				response.children = topicRepo.findChildren(id);
 			}
 
-			// Include parent if requested
 			if (includeParent === "true" && topic.parentTopicId) {
 				response.parent = topicRepo.findById(topic.parentTopicId);
 			}
 
-			// Include resources if requested
 			if (includeResources === "true") {
 				response.resources = resourceRepo.findByTopicId(id);
 			}
