@@ -1,9 +1,11 @@
 import type { Request, Response } from "express";
 import { SQLiteConnection } from "../config/db/SQLiteConnection";
 import { sendError } from "../helpers/errorHandler";
+import { sendMessage } from "../helpers/messageHandler";
 import { ResourceRepository } from "../repositories/Resource.repository";
 import { TopicRepository } from "../repositories/Topic.repository";
 import { ErrorTypes } from "../responses/ErrorTypes";
+import { Messages } from "../responses/Messages";
 import type { TopicResponse } from "../responses/TopicResponse";
 
 const db = new SQLiteConnection();
@@ -55,9 +57,7 @@ export class TopicController {
 
 		try {
 			topicRepo.deleteById(id);
-			return res.json({
-				message: "Topic and related resources/children deleted successfully",
-			});
+			sendMessage(res, Messages.TOPIC_DELETED_SUCCESS);
 		} catch (err) {
 			console.error("Error deleting topic:", err);
 			return sendError(res, ErrorTypes.INTERNAL_SERVER_ERROR);
