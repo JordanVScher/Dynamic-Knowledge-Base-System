@@ -2,12 +2,15 @@ import type { SQLiteConnection } from "../config/db/SQLiteConnection";
 import type { ITopic } from "../entities/ITopic";
 import { Topic } from "../entities/Topic";
 import type { ITopicRepository } from "./ITopic.repository";
+import type { ResourceRepository } from "./Resource.repository";
 
 export class TopicRepository implements ITopicRepository {
 	private db: SQLiteConnection;
+	private resourceRepo: ResourceRepository;
 
-	constructor(db: SQLiteConnection) {
+	constructor(db: SQLiteConnection, resourceRepo: ResourceRepository) {
 		this.db = db;
+		this.resourceRepo = resourceRepo;
 	}
 
 	findById(id: string): ITopic | null {
@@ -69,6 +72,28 @@ export class TopicRepository implements ITopicRepository {
 			parentTopicId: row.parentTopicId,
 			createdAt: new Date(row.createdAt),
 			updatedAt: row.updatedAt ? new Date(row.updatedAt) : undefined,
+		});
+	}
+
+	deleteById(id: string): void {
+		const topic = this.findById(id);
+		if (!topic) return;
+
+		this.db.transaction(() => {
+			// 1. Delete child topics recursively
+			const children = this.findChildren(id);
+			for (const child of children) {
+				this.deleteById(child.id);
+			}
+
+			// 2. Delete resources
+			const resources = this.resourceRepo.findByTopicId(id);
+			for (const resource of resources) {
+				this.resourceRepo.deleteById(resource.id);
+			}
+
+			// 3. Delete the topic itself
+			this.db.prepare("DELETE FROM topics WHERE id = ?").run(id);
 		});
 	}
 }

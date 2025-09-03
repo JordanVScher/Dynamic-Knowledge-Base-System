@@ -26,4 +26,8 @@ export class ResourceRepository implements IResourceRepository {
 				}),
 		);
 	}
+
+	deleteById(id: string): void {
+		this.db.prepare("DELETE FROM resources WHERE id = ?").run(id);
+	}
 }

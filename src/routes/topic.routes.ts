@@ -5,5 +5,6 @@ const router = Router();
 const controller = new TopicController();
 
 router.get("/:id", controller.getTopicById);
+router.delete("/:id", TopicController.deleteTopicById);
 
 export default router;

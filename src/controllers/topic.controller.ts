@@ -7,8 +7,8 @@ import { ErrorTypes } from "../responses/ErrorTypes";
 import type { TopicResponse } from "../responses/TopicResponse";
 
 const db = new SQLiteConnection();
-const topicRepo = new TopicRepository(db);
 const resourceRepo = new ResourceRepository(db);
+const topicRepo = new TopicRepository(db, resourceRepo);
 
 export class TopicController {
 	getTopicById = (req: Request, res: Response) => {
@@ -44,4 +44,23 @@ export class TopicController {
 			return sendError(res, ErrorTypes.INTERNAL_SERVER_ERROR);
 		}
 	};
+
+	static deleteTopicById(req: Request, res: Response) {
+		const { id } = req.params;
+		const topic = topicRepo.findById(id);
+
+		if (!topic) {
+			return sendError(res, ErrorTypes.TOPIC_NOT_FOUND);
+		}
+
+		try {
+			topicRepo.deleteById(id);
+			return res.json({
+				message: "Topic and related resources/children deleted successfully",
+			});
+		} catch (err) {
+			console.error("Error deleting topic:", err);
+			return sendError(res, ErrorTypes.INTERNAL_SERVER_ERROR);
+		}
+	}
 }
