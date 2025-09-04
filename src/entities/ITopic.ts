@@ -1,5 +1,6 @@
 export interface ITopic {
 	id: string;
+	topicKey: string;
 	name: string;
 	content?: string;
 	version: number;

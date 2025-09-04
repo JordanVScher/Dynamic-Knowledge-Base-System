@@ -17,6 +17,7 @@ CREATE TABLE users (
 -- Topics table
 CREATE TABLE topics (
     id TEXT PRIMARY KEY,
+    topicKey TEXT NOT NULL,
     name TEXT NOT NULL,
     content TEXT,
     version INTEGER NOT NULL DEFAULT 1,
@@ -48,13 +49,16 @@ INSERT INTO users (id, name, email, role, createdAt) VALUES
 ('5', 'Eve Viewer', 'eve.viewer@example.com', 'Viewer', datetime('now'));
 
 -- Topics
-INSERT INTO topics (id, name, content, version, parentTopicId, createdAt, updatedAt) VALUES
-('1', 'Programming', 'All about programming languages', 1, NULL, datetime('now'), datetime('now')),
-('2', 'JavaScript', 'JavaScript language and frameworks', 1, '1', datetime('now'), datetime('now')),
-('3', 'Python', 'Python language and frameworks', 1, '1', datetime('now'), datetime('now')),
-('4', 'Databases', 'Database concepts', 1, NULL, datetime('now'), datetime('now')),
-('5', 'SQL', 'SQL language basics', 1, '4', datetime('now'), datetime('now')),
-('6', 'NoSQL', 'NoSQL databases overview', 1, '4', datetime('now'), datetime('now'));
+INSERT INTO topics (id, topicKey, name, content, version, parentTopicid, createdAt, updatedAt) VALUES
+('1', 'tk1', 'Programming', 'All about programming languages', 1, NULL, datetime('now'), datetime('now')),
+('2', 'tk2', 'JavaScript', 'JavaScript language and frameworks', 1, 'tk1', datetime('now'), datetime('now')),
+('3', 'tk3', 'Python', 'Python language and frameworks', 1, 'tk1', datetime('now'), datetime('now')),
+('4', 'tk4', 'Databases', 'Database concepts', 1, NULL, datetime('now'), datetime('now')),
+('5', 'tk5', 'SQL', 'SQL language basics', 1, 'tk4', datetime('now'), datetime('now')),
+('6', 'tk6', 'NoSQL', 'NoSQL databases overview', 1, 'tk4', datetime('now'), datetime('now')),
+('7', 'tk1', 'Programming', 'Programming concepts and paradigms (updated)', 2, NULL, datetime('now'), datetime('now')),
+('8', 'tk2', 'JavaScript', 'Modern JS, TypeScript, and frameworks', 2, 'tk1', datetime('now'), datetime('now')),
+('9', 'tk3', 'Python', 'Python with data science and AI', 2, 'tk1', datetime('now'), datetime('now'));
 
 -- Resources
 INSERT INTO resources (id, topicId, url, description, type, createdAt, updatedAt) VALUES

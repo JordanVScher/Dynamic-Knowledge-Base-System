@@ -10,25 +10,25 @@ export class ResourceRepository implements IResourceRepository {
 	}
 
 	createMany(resources: Resource[]): void {
-		if (!resources.length) return;
+		if (resources.length === 0) return;
 
 		const placeholders = resources
 			.map(() => "(?, ?, ?, ?, ?, ?, ?)")
 			.join(", ");
 
 		const stmt = this.db.prepare(`
-			INSERT INTO resources (id, topicId, url, description, type, createdAt, updatedAt)
-			VALUES ${placeholders}
-		`);
+      INSERT INTO resources (id, topicId, url, description, type, createdAt, updatedAt) 
+      VALUES ${placeholders}
+    `);
 
 		const values = resources.flatMap((r) => [
 			r.id,
 			r.topicId,
 			r.url,
-			r.description ?? "",
+			r.description,
 			r.type,
 			r.createdAt.toISOString(),
-			r.updatedAt?.toISOString() ?? r.createdAt.toISOString(),
+			r.updatedAt?.toISOString(),
 		]);
 
 		stmt.run(values);
@@ -49,7 +49,7 @@ export class ResourceRepository implements IResourceRepository {
 				r.url,
 				r.description ?? "",
 				r.type,
-				r.createdAt.toISOString(),
+				r.createdAt?.toISOString() ?? new Date().toISOString(),
 				r.updatedAt?.toISOString() ?? new Date().toISOString(),
 			);
 		});
@@ -87,5 +87,14 @@ export class ResourceRepository implements IResourceRepository {
 
 	deleteById(id: string): void {
 		this.db.prepare("DELETE FROM resources WHERE id = ?").run(id);
+	}
+
+	deleteMany(ids: string[]): void {
+		if (!ids.length) return;
+
+		const placeholders = ids.map(() => "?").join(", ");
+		this.db
+			.prepare(`DELETE FROM resources WHERE id IN (${placeholders})`)
+			.run(...ids);
 	}
 }

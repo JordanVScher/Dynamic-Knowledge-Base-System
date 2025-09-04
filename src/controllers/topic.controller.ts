@@ -7,7 +7,7 @@ import {
 	bulkCreateResources,
 	bulkUpdateResources,
 } from "../factories/resource.factory";
-import { createTopic, updateTopic } from "../factories/topic.facotry";
+import { createTopic, updateTopic } from "../factories/topic.factory";
 import { sendError } from "../helpers/errorHandler";
 import { sendMessage } from "../helpers/messageHandler";
 import { toTopicResponseDTO } from "../mappers/topic.mapper";
@@ -16,6 +16,7 @@ import { TopicRepository } from "../repositories/Topic.repository";
 import { ErrorTypes } from "../responses/ErrorTypes";
 import { Messages } from "../responses/Messages";
 import type { TopicResponse } from "../responses/TopicResponse";
+import { CreateResourceDTO } from "../dtos/CreateResourceDTO";
 
 const db = new SQLiteConnection();
 const resourceRepo = new ResourceRepository(db);
@@ -35,7 +36,6 @@ export class TopicController {
 				body.resources ?? [],
 				topic.id,
 			);
-
 			topicRepo.create(topic, resourceEntities);
 
 			const [createdTopic, createdResources] = await Promise.all([
@@ -43,7 +43,9 @@ export class TopicController {
 				resourceRepo.findByTopicId(topic.id),
 			]);
 
-			if (!createdTopic) return sendError(res, ErrorTypes.TOPIC_CREATE_FAILURE);
+			if (!createdTopic) {
+				return sendError(res, ErrorTypes.TOPIC_CREATE_FAILURE);
+			}
 
 			return res
 				.status(201)
@@ -54,47 +56,62 @@ export class TopicController {
 		}
 	};
 
-	updateTopic = async (req: Request, res: Response) => {
-		try {
-			const topicId = req.params.id;
-			const body: TopicUpdateDTO = req.body;
+updateTopic = async (req: Request, res: Response) => {
+  try {
+    const topicId = req.params.id;
+    const body: TopicUpdateDTO = req.body;
 
-			const topic = topicRepo.findById(topicId);
-			if (!topic) return sendError(res, ErrorTypes.TOPIC_NOT_FOUND);
+    const currentTopic = topicRepo.findById(topicId);
+    if (!currentTopic) return sendError(res, ErrorTypes.TOPIC_NOT_FOUND);
 
-			updateTopic(topic, body);
+    // Apply updates and create a new version
+    updateTopic(currentTopic, body); // updates properties locally
+    const newTopic = topicRepo.update(currentTopic); // creates new version in DB
 
-			let resourceEntities: Resource[] = [];
-			if (body.resources?.length) {
-				const existingResources = resourceRepo.findByTopicId(topicId);
+    let resourceEntities: Resource[] = [];
+if (body.resources?.length) {
+  const existingResources = resourceRepo.findByTopicId(topicId);
 
-				const updates = body.resources.map((r) => {
-					const existing = existingResources.find((er) => er.id === r.id);
-					if (!existing)
-						throw new Error(
-							`Resource ${r.id} does not exist or belong to topic ${topicId}`,
-						);
-					return { existing, ...r };
-				});
+  // Resources to update: must have id
+  const toUpdate = body.resources
+    .filter(r => r.id)
+    .map(r => {
+      const existing = existingResources.find(er => er.id === r.id);
+      if (!existing)
+        throw new Error(`Resource ${r.id} does not exist or belong to topic ${topicId}`);
+      return { existing, ...r };
+    });
 
-				resourceEntities = bulkUpdateResources(updates);
-			}
+const toCreate: CreateResourceDTO[] = body.resources
+  .filter(r => !r.id)
+  .map(r => ({
+    url: r.url!,                // guaranteed by Zod
+    description: r.description ?? "",
+    type: r.type!,              // non-null assertion since Zod validated this
+  }));
 
-			topicRepo.update(topic, resourceEntities);
+  resourceEntities = [
+    ...bulkUpdateResources(toUpdate),
+    ...bulkCreateResources(toCreate, newTopic.id),
+  ];
 
-			const [updatedTopic, updatedResources] = await Promise.all([
-				topicRepo.findByIdWithChildren(topicId),
-				resourceRepo.findByTopicId(topicId),
-			]);
+  resourceRepo.createMany(resourceEntities.filter(r => !r.id)); // only new ones
+}
 
-			if (!updatedTopic) return sendError(res, ErrorTypes.TOPIC_UPDATE_FAILURE);
+    // Fetch the new version with children and resources
+    const [updatedTopic, updatedResources] = await Promise.all([
+      topicRepo.findByIdWithChildren(newTopic.id),
+      resourceRepo.findByTopicId(newTopic.id),
+    ]);
 
-			return res.json(toTopicResponseDTO(updatedTopic, updatedResources));
-		} catch (err) {
-			console.error(err);
-			return sendError(res, ErrorTypes.INTERNAL_SERVER_ERROR);
-		}
-	};
+    if (!updatedTopic) return sendError(res, ErrorTypes.TOPIC_UPDATE_FAILURE);
+
+    return res.json(toTopicResponseDTO(updatedTopic, updatedResources));
+  } catch (err) {
+    console.error(err);
+    return sendError(res, ErrorTypes.INTERNAL_SERVER_ERROR);
+  }
+};
 
 	getTopicById = (req: Request, res: Response) => {
 		try {
@@ -106,7 +123,9 @@ export class TopicController {
 					? topicRepo.findByIdWithChildren(id)
 					: topicRepo.findById(id);
 
-			if (!topic) return sendError(res, ErrorTypes.TOPIC_NOT_FOUND);
+			if (!topic) {
+				return sendError(res, ErrorTypes.TOPIC_NOT_FOUND);
+			}
 
 			const response: TopicResponse = { ...topic };
 
@@ -119,8 +138,8 @@ export class TopicController {
 			}
 
 			return res.json(response);
-		} catch (err) {
-			console.error("Error fetching topic:", err);
+		} catch (error) {
+			console.error("Error fetching topic:", error);
 			return sendError(res, ErrorTypes.INTERNAL_SERVER_ERROR);
 		}
 	};
@@ -129,7 +148,9 @@ export class TopicController {
 		const { id } = req.params;
 		const topic = topicRepo.findById(id);
 
-		if (!topic) return sendError(res, ErrorTypes.TOPIC_NOT_FOUND);
+		if (!topic) {
+			return sendError(res, ErrorTypes.TOPIC_NOT_FOUND);
+		}
 
 		try {
 			topicRepo.deleteById(id);

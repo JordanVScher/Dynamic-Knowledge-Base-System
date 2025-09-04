@@ -2,6 +2,7 @@ import type { ITopic } from "./ITopic";
 
 export class Topic implements ITopic {
 	public readonly id: string;
+	public topicKey: string;
 	public name: string;
 	public content?: string;
 	public version: number;
@@ -12,6 +13,7 @@ export class Topic implements ITopic {
 
 	constructor(params: {
 		id: string;
+		topicKey: string;
 		name: string;
 		content?: string;
 		version?: number;
@@ -20,6 +22,7 @@ export class Topic implements ITopic {
 		updatedAt?: Date;
 	}) {
 		this.id = params.id;
+		this.topicKey = params.topicKey;
 		this.name = params.name;
 		this.content = params.content;
 		this.version = params.version ?? 1;
