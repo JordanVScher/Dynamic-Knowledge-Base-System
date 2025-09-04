@@ -1,34 +1,43 @@
 import type { NextFunction, Request, Response } from "express";
-import { SQLiteConnection } from "../config/db/SQLiteConnection";
-import type { UserRole } from "../entities/enum/UserRole";
+import { db } from "../config/db/connection";
 import { UserRepository } from "../repositories/User.repository";
+import { PermissionContext } from "../strategies/permission-context";
 
-const db = new SQLiteConnection();
-const userRepo = new UserRepository(db);
-
-/**
- * Middleware to validate user by x-user-id header and role.
- * @param allowedRoles Roles allowed to access the route
- */
 export const authorize =
-	(...allowedRoles: UserRole[]) =>
+	(action: "view" | "create" | "edit" | "delete") =>
 	async (req: Request, res: Response, next: NextFunction) => {
-		const userId = req.headers["x-user-id"] as string;
+		try {
+			const userId = req.header("x-user-id");
+			if (!userId)
+				return res.status(400).json({ message: "x-user-id header required" });
 
-		if (!userId) {
-			return res.status(400).json({ message: "x-user-id header is required" });
+			const user = await new UserRepository(db).findById(userId);
+			if (!user) return res.status(404).json({ message: "User not found" });
+
+			const permission = new PermissionContext(user);
+
+			switch (action) {
+				case "view":
+					if (!permission.canView())
+						return res.status(403).json({ message: "Forbidden" });
+					break;
+				case "create":
+					if (!permission.canCreate())
+						return res.status(403).json({ message: "Forbidden" });
+					break;
+				case "edit":
+					if (!permission.canEdit())
+						return res.status(403).json({ message: "Forbidden" });
+					break;
+				case "delete":
+					if (!permission.canDelete())
+						return res.status(403).json({ message: "Forbidden" });
+					break;
+			}
+
+			next();
+		} catch (err) {
+			console.error(err);
+			return res.status(500).json({ message: "Internal server error" });
 		}
-
-		const user = userRepo.findById(userId);
-		if (!user) {
-			return res.status(404).json({ message: "User not found" });
-		}
-
-		if (!allowedRoles.includes(user.role)) {
-			return res.status(403).json({ message: "Insufficient permissions" });
-		}
-
-		(req as any).user = user;
-
-		next();
 	};

@@ -1,6 +1,5 @@
 import { Router } from "express";
 import { TopicController } from "../controllers/topic.controller";
-import { UserRole } from "../entities/enum/UserRole";
 import { authorize } from "../middlewares/auth.middleware";
 import { validateBody } from "../middlewares/validate-body.middleware";
 import {
@@ -13,21 +12,17 @@ const controller = new TopicController();
 
 router.post(
 	"/",
-	authorize(UserRole.EDITOR, UserRole.ADMIN),
+	authorize("create"),
 	validateBody(CreateTopicRequestSchema),
 	controller.createTopic,
 );
 router.put(
 	"/:id",
-	authorize(UserRole.EDITOR, UserRole.ADMIN),
+	authorize("edit"),
 	validateBody(TopicUpdateSchema),
 	controller.updateTopic,
 );
-router.get(
-	"/:id",
-	authorize(UserRole.VIEWER, UserRole.EDITOR, UserRole.ADMIN),
-	controller.getTopicById,
-);
-router.delete("/:id", authorize(UserRole.ADMIN), controller.deleteTopicById);
+router.get("/:id", authorize("view"), controller.getTopicById);
+router.delete("/:id", authorize("delete"), controller.deleteTopicById);
 
 export default router;
