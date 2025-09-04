@@ -4,11 +4,7 @@ import { User } from "../entities/User";
 import type { IUserRepository } from "./IUser.repository";
 
 export class UserRepository implements IUserRepository {
-	private db: SQLiteConnection;
-
-	constructor(db: SQLiteConnection) {
-		this.db = db;
-	}
+	constructor(private readonly db: SQLiteConnection) {}
 
 	findById(id: string): IUser | null {
 		const row = this.db

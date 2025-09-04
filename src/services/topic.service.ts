@@ -1,0 +1,123 @@
+// src/services/topic.service.ts
+import type { CreateTopicRequestDTO } from "../dtos/CreateTopicRequestDTO";
+import type { TopicUpdateDTO } from "../dtos/topic-update.dto";
+import type { Resource } from "../entities/Resource";
+import {
+	bulkCreateResources,
+	bulkUpdateResources,
+} from "../factories/resource.factory";
+import { createTopic, updateTopic } from "../factories/topic.factory";
+import {
+	toResourceResponseList,
+	toTopicResponse,
+} from "../mappers/topic.mapper";
+import type { ResourceRepository } from "../repositories/Resource.repository";
+import type { TopicRepository } from "../repositories/Topic.repository";
+import type { TopicResponse } from "../responses/TopicResponse";
+
+export class TopicService {
+	constructor(
+		private readonly topicRepo: TopicRepository,
+		private readonly resourceRepo: ResourceRepository,
+	) {}
+
+	createTopic(data: CreateTopicRequestDTO): TopicResponse {
+		const topic = createTopic({
+			name: data.name,
+			content: data.content,
+			parentTopicId: data.parentTopicId,
+		});
+
+		const resources: Resource[] = bulkCreateResources(
+			data.resources ?? [],
+			topic.id,
+		);
+		this.topicRepo.create(topic, resources);
+
+		const createdTopic = this.topicRepo.findByIdWithChildren(topic.id);
+		const createdResources = this.resourceRepo.findByTopicId(topic.id);
+
+		if (!createdTopic) throw new Error("TOPIC_CREATE_FAILURE");
+
+		return toTopicResponse(createdTopic, createdResources);
+	}
+
+	updateTopic(id: string, data: TopicUpdateDTO): TopicResponse {
+		const currentTopic = this.topicRepo.findById(id);
+		if (!currentTopic) throw new Error("TOPIC_NOT_FOUND");
+
+		updateTopic(currentTopic, data);
+		const newTopic = this.topicRepo.update(currentTopic);
+
+		if (data.resources?.length) {
+			const existingResources = this.resourceRepo.findByTopicId(id);
+
+			const toUpdate = data.resources
+				.filter((r) => r.id)
+				.map((r) => {
+					const existing = existingResources.find((er) => er.id === r.id);
+					if (!existing)
+						throw new Error(
+							`Resource ${r.id} does not exist or belong to topic ${id}`,
+						);
+					return { existing, ...r };
+				});
+
+			const toCreate = data.resources
+				.filter((r) => !r.id)
+				.map((r) => ({
+					url: r.url!,
+					description: r.description ?? "",
+					type: r.type!,
+				}));
+
+			const resourceEntities: Resource[] = [
+				...bulkUpdateResources(toUpdate),
+				...bulkCreateResources(toCreate, newTopic.id),
+			];
+
+			// Only create new resources (updates are already handled by updateMany inside factory)
+			this.resourceRepo.createMany(resourceEntities.filter((r) => !r.id));
+		}
+
+		const updatedTopic = this.topicRepo.findByIdWithChildren(newTopic.id);
+		const updatedResources = this.resourceRepo.findByTopicId(newTopic.id);
+
+		if (!updatedTopic) throw new Error("TOPIC_UPDATE_FAILURE");
+
+		return toTopicResponse(updatedTopic, updatedResources);
+	}
+
+	getTopicById(
+		id: string,
+		includeChildren = false,
+		includeParent = false,
+		includeResources = false,
+	): TopicResponse {
+		const topic = includeChildren
+			? this.topicRepo.findByIdWithChildren(id)
+			: this.topicRepo.findById(id);
+
+		if (!topic) throw new Error("TOPIC_NOT_FOUND");
+
+		const resources = includeResources
+			? toResourceResponseList(this.resourceRepo.findByTopicId(id))
+			: null;
+
+		const topicResponse = toTopicResponse(topic, resources, includeChildren);
+
+		if (includeParent && topic.parentTopicId) {
+			const parent = this.topicRepo.findById(topic.parentTopicId);
+			if (parent) topicResponse.parent = toTopicResponse(parent, null, false);
+		}
+
+		return topicResponse;
+	}
+
+	deleteTopicById(id: string): void {
+		const topic = this.topicRepo.findById(id);
+		if (!topic) throw new Error("TOPIC_NOT_FOUND");
+
+		this.topicRepo.deleteById(id);
+	}
+}

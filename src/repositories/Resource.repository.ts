@@ -1,13 +1,10 @@
+// src/repositories/Resource.repository.ts
 import type { SQLiteConnection } from "../config/db/SQLiteConnection";
 import { Resource } from "../entities/Resource";
 import type { IResourceRepository } from "./IResource.repository";
 
 export class ResourceRepository implements IResourceRepository {
-	private db: SQLiteConnection;
-
-	constructor(db: SQLiteConnection) {
-		this.db = db;
-	}
+	constructor(private readonly db: SQLiteConnection) {}
 
 	createMany(resources: Resource[]): void {
 		if (resources.length === 0) return;
@@ -15,21 +12,20 @@ export class ResourceRepository implements IResourceRepository {
 		const placeholders = resources
 			.map(() => "(?, ?, ?, ?, ?, ?, ?)")
 			.join(", ");
+		const values = resources.flatMap((r) => [
+			r.id,
+			r.topicId,
+			r.url,
+			r.description ?? "",
+			r.type,
+			r.createdAt.toISOString(),
+			r.updatedAt?.toISOString() ?? new Date().toISOString(),
+		]);
 
 		const stmt = this.db.prepare(`
       INSERT INTO resources (id, topicId, url, description, type, createdAt, updatedAt) 
       VALUES ${placeholders}
     `);
-
-		const values = resources.flatMap((r) => [
-			r.id,
-			r.topicId,
-			r.url,
-			r.description,
-			r.type,
-			r.createdAt.toISOString(),
-			r.updatedAt?.toISOString(),
-		]);
 
 		stmt.run(values);
 	}
@@ -40,19 +36,15 @@ export class ResourceRepository implements IResourceRepository {
 		const placeholders = resources
 			.map(() => "(?, ?, ?, ?, ?, ?, ?)")
 			.join(", ");
-		const values: (string | Date)[] = [];
-
-		resources.forEach((r) => {
-			values.push(
-				r.id,
-				r.topicId,
-				r.url,
-				r.description ?? "",
-				r.type,
-				r.createdAt?.toISOString() ?? new Date().toISOString(),
-				r.updatedAt?.toISOString() ?? new Date().toISOString(),
-			);
-		});
+		const values = resources.flatMap((r) => [
+			r.id,
+			r.topicId,
+			r.url,
+			r.description ?? "",
+			r.type,
+			r.createdAt?.toISOString() ?? new Date().toISOString(),
+			r.updatedAt?.toISOString() ?? new Date().toISOString(),
+		]);
 
 		const sql = `
       INSERT INTO resources (id, topicId, url, description, type, createdAt, updatedAt)

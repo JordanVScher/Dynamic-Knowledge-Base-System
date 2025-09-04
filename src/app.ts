@@ -1,7 +1,10 @@
+import "reflect-metadata";
 import cors from "cors";
 import express from "express";
 import helmet from "helmet";
 import morgan from "morgan";
+
+import "./config/container";
 import healthRoutes from "./routes/health.routes";
 import topicRoutes from "./routes/topic.routes";
 

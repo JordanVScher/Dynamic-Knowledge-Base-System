@@ -16,9 +16,9 @@ export function toResourceResponse(resource: Resource): ResourceResponse {
 }
 
 export function toResourceResponseList(
-	resources: Resource[] | null | undefined,
+	resources: Resource[] | null = null,
 ): ResourceResponse[] | null {
-	if (!resources || resources.length === 0) return null;
+	if (!resources) return null;
 	return resources.map(toResourceResponse);
 }
 
