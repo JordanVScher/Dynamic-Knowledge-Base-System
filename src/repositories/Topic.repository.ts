@@ -44,48 +44,49 @@ export class TopicRepository implements ITopicRepository {
 		return topic;
 	}
 
-update(topic: Topic, resources: Resource[] = []): Topic {
-  // Find the latest version number for this topicKey
-  const row = this.db
-    .prepare("SELECT MAX(version) as maxVersion FROM topics WHERE topicKey = ?")
-    .get(topic.topicKey) as any;
+	update(topic: Topic, resources: Resource[] = []): Topic {
+		// Find the latest version number for this topicKey
+		const row = this.db
+			.prepare(
+				"SELECT MAX(version) as maxVersion FROM topics WHERE topicKey = ?",
+			)
+			.get(topic.topicKey) as any;
 
-  const nextVersion = (row?.maxVersion ?? 0) + 1;
+		const nextVersion = (row?.maxVersion ?? 0) + 1;
 
-  // Create a new topic instance for the new version
-  const newTopic = new Topic({
-    ...topic,
-    id: crypto.randomUUID(), // new UUID for this version
-    version: nextVersion,
-    createdAt: new Date(),    // timestamp for new version
-    updatedAt: new Date(),
-  });
+		// Create a new topic instance for the new version
+		const newTopic = new Topic({
+			...topic,
+			id: crypto.randomUUID(), // new UUID for this version
+			version: nextVersion,
+			createdAt: new Date(), // timestamp for new version
+			updatedAt: new Date(),
+		});
 
-  this.db.transaction(() => {
-    this.db
-      .prepare(
-        `INSERT INTO topics (id, topicKey, name, content, version, parentTopicId, createdAt, updatedAt)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-      )
-      .run(
-        newTopic.id,
-        newTopic.topicKey,
-        newTopic.name,
-        newTopic.content,
-        newTopic.version,
-        newTopic.parentTopicId,
-        newTopic.createdAt.toISOString(),
-        newTopic.updatedAt?.toISOString()
-      );
+		this.db.transaction(() => {
+			this.db
+				.prepare(
+					`INSERT INTO topics (id, topicKey, name, content, version, parentTopicId, createdAt, updatedAt)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+				)
+				.run(
+					newTopic.id,
+					newTopic.topicKey,
+					newTopic.name,
+					newTopic.content,
+					newTopic.version,
+					newTopic.parentTopicId,
+					newTopic.createdAt.toISOString(),
+					newTopic.updatedAt?.toISOString(),
+				);
 
-    if (resources.length) {
-      this.resourceRepo.createMany(resources);
-    }
-  });
+			if (resources.length) {
+				this.resourceRepo.createMany(resources);
+			}
+		});
 
-  return newTopic;
-}
-
+		return newTopic;
+	}
 
 	findById(id: string, version?: number): Topic | null {
 		let row: ITopic | undefined;

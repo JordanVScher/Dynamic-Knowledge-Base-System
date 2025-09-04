@@ -2,6 +2,7 @@ import type { ResourceResponse } from "./ResourceResponse";
 
 export interface TopicResponse {
 	id: string;
+	topicId: string;
 	name: string;
 	content?: string;
 	version: number;
