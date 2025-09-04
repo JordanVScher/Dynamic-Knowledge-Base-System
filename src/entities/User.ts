@@ -1,4 +1,5 @@
-import type { IUser, UserRole } from "./IUser";
+import type { UserRole } from "./enum/UserRole";
+import type { IUser } from "./IUser";
 
 export class User implements IUser {
 	public readonly id: string;

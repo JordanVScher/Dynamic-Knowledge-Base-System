@@ -1,4 +1,4 @@
-export type UserRole = "Admin" | "Editor" | "Viewer";
+import type { UserRole } from "./enum/UserRole";
 
 export interface IUser {
 	id: string;
