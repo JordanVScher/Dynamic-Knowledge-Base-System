@@ -196,4 +196,43 @@ describe("TopicRepository", () => {
 
     expect(repo.findById(topic.id)).toBeNull();
   });
+
+it("should fetch a specific topic version by topicKey and version", () => {
+  const topicKey = "versioned-key";
+
+  // Create version 1
+  const topicV1 = new Topic({
+    id: randomUUID(),
+    topicKey,
+    name: "Version 1",
+    version: 1,
+    createdAt: new Date(),
+  });
+  repo.create(topicV1);
+
+  // Create version 2
+  const topicV2 = new Topic({
+    id: randomUUID(),
+    topicKey,
+    name: "Version 2",
+    version: 2,
+    createdAt: new Date(),
+  });
+  repo.update(topicV2);
+
+  // Fetch version 1
+  const fetchedV1 = repo.findByTopicKeyAndVersion(topicKey, 1);
+  expect(fetchedV1).not.toBeNull();
+  expect(fetchedV1?.name).toBe("Version 1");
+
+  // Fetch version 2
+  const fetchedV2 = repo.findByTopicKeyAndVersion(topicKey, 2);
+  expect(fetchedV2).not.toBeNull();
+  expect(fetchedV2?.name).toBe("Version 2");
+
+  // Fetch non-existent version
+  const fetchedV3 = repo.findByTopicKeyAndVersion(topicKey, 3);
+  expect(fetchedV3).toBeNull();
+});
+
 });

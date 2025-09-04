@@ -30,6 +30,7 @@ describe("TopicController", () => {
       updateTopic: jest.fn(),
       getTopicById: jest.fn(),
       deleteTopicById: jest.fn(),
+      getTopicByVersion: jest.fn(),
     } as unknown as jest.Mocked<TopicService>;
 
     controller = new TopicController(mockService);
@@ -136,4 +137,58 @@ describe("TopicController", () => {
       expect(mockRes.json).toHaveBeenCalledWith({ error: ErrorTypes.TOPIC_NOT_FOUND });
     });
   });
+
+describe("getTopicByVersion", () => {
+
+  it("should return topic on success", () => {
+    const mockTopic = {
+      topicKey: "t1",
+      id: "uuid-1",
+      name: "Topic 1",
+      version: 1,
+      content: "Content",
+      parentTopicId: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      children: [],
+    };
+    mockService.getTopicByVersion.mockReturnValue(mockTopic as any);
+
+    controller.getTopicByVersion(
+      { params: { topicId: "t1", version: "1" } } as any,
+      mockRes,
+    );
+
+    expect(mockRes.json).toHaveBeenCalledWith(mockTopic);
+  });
+
+  it("should return 404 if TOPIC_VERSION_NOT_FOUND", () => {
+    mockService.getTopicByVersion.mockImplementation(() => {
+      throw new Error("TOPIC_VERSION_NOT_FOUND");
+    });
+
+    controller.getTopicByVersion(
+      { params: { topicId: "t1", version: "2" } } as any,
+      mockRes,
+    );
+
+    expect(mockRes.status).toHaveBeenCalledWith(404);
+    expect(mockRes.json).toHaveBeenCalledWith({ error: "TOPIC_VERSION_NOT_FOUND" });
+  });
+
+  it("should return 500 on unknown error", () => {
+    mockService.getTopicByVersion.mockImplementation(() => {
+      throw new Error("SOME_OTHER_ERROR");
+    });
+
+    controller.getTopicByVersion(
+      { params: { topicId: "t1", version: "3" } } as any,
+      mockRes,
+    );
+
+    expect(mockRes.status).toHaveBeenCalledWith(500);
+    expect(mockRes.json).toHaveBeenCalledWith({ error: "INTERNAL_SERVER_ERROR" });
+  });
+});
+
 });

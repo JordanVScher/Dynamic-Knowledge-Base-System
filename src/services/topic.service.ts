@@ -2,6 +2,7 @@
 import type { CreateTopicRequestDTO } from "../dtos/CreateTopicRequestDTO";
 import type { TopicUpdateDTO } from "../dtos/topic-update.dto";
 import type { Resource } from "../entities/Resource";
+import { Topic } from "../entities/Topic";
 import {
 	bulkCreateResources,
 	bulkUpdateResources,
@@ -120,4 +121,10 @@ export class TopicService {
 
 		this.topicRepo.deleteById(id);
 	}
+
+getTopicByVersion(topicKey: string, version: number): Topic {
+    const topic = this.topicRepo.findByTopicKeyAndVersion(topicKey, version);
+    if (!topic) throw new Error("TOPIC_VERSION_NOT_FOUND");
+    return topic;
+}
 }

@@ -65,4 +65,20 @@ export class TopicController {
 			return res.status(500).json({ error: ErrorTypes.INTERNAL_SERVER_ERROR });
 		}
 	};
+
+getTopicByVersion = (req: Request, res: Response) => {
+    try {
+        const { topicKey, version } = req.params;
+        const topic = this.topicService.getTopicByVersion(
+            topicKey,
+            parseInt(version, 10)
+        );
+        return res.json(topic);
+    } catch (err: any) {
+        console.error(err);
+        if (err.message === "TOPIC_VERSION_NOT_FOUND")
+            return res.status(404).json({ error: "TOPIC_VERSION_NOT_FOUND" });
+        return res.status(500).json({ error: "INTERNAL_SERVER_ERROR" });
+    }
+};
 }
