@@ -1,10 +1,10 @@
 import express from "express";
 import request from "supertest";
-import { UserRole } from "../entities/enum/UserRole";
-import { UserRepository } from "../repositories/User.repository";
-import { authorize } from "./auth.middleware";
+import { UserRole } from "../../src/entities/enum/UserRole";
+import { UserRepository } from "../../src/repositories/User.repository";
+import { authorize } from "../../src/middlewares/auth.middleware"
 
-jest.mock("../repositories/User.repository");
+jest.mock("../../src/repositories/User.repository");
 
 const MockUserRepo = UserRepository as jest.MockedClass<typeof UserRepository>;
 

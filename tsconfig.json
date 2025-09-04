@@ -18,7 +18,8 @@
 		"incremental": true,
 		"tsBuildInfoFile": "node_modules/.cache/tsbuildinfo",
 		"types": ["node", "jest"]
+
 	},
-	"include": ["src"],
-	"exclude": ["node_modules", "dist", "coverage"]
+	"include": ["src", "tests/repositories/user.repository.spec.ts", "tests/repositories/resource.repository.spec.ts"],
+	"exclude": ["node_modules", "dist", "coverage", "tests"]
 }
