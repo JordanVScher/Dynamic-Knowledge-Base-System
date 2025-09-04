@@ -10,24 +10,25 @@ export class ResourceRepository implements IResourceRepository {
 	}
 
 	createMany(resources: Resource[]): void {
-		if (resources.length === 0) return;
+		if (!resources.length) return;
 
 		const placeholders = resources
 			.map(() => "(?, ?, ?, ?, ?, ?, ?)")
 			.join(", ");
 
 		const stmt = this.db.prepare(`
-			INSERT INTO resources (id, topicId, url, description, type, createdAt, updatedAt) VALUES ${placeholders}
+			INSERT INTO resources (id, topicId, url, description, type, createdAt, updatedAt)
+			VALUES ${placeholders}
 		`);
 
 		const values = resources.flatMap((r) => [
 			r.id,
 			r.topicId,
 			r.url,
-			r.description,
+			r.description ?? "",
 			r.type,
 			r.createdAt.toISOString(),
-			r.updatedAt?.toISOString(),
+			r.updatedAt?.toISOString() ?? r.createdAt.toISOString(),
 		]);
 
 		stmt.run(values);
@@ -48,20 +49,20 @@ export class ResourceRepository implements IResourceRepository {
 				r.url,
 				r.description ?? "",
 				r.type,
-				r.createdAt?.toISOString() ?? new Date().toISOString(),
+				r.createdAt.toISOString(),
 				r.updatedAt?.toISOString() ?? new Date().toISOString(),
 			);
 		});
 
 		const sql = `
-    INSERT INTO resources (id, topicId, url, description, type, createdAt, updatedAt)
-    VALUES ${placeholders}
-    ON CONFLICT(id) DO UPDATE SET
-      url = excluded.url,
-      description = excluded.description,
-      type = excluded.type,
-      updatedAt = excluded.updatedAt
-  `;
+      INSERT INTO resources (id, topicId, url, description, type, createdAt, updatedAt)
+      VALUES ${placeholders}
+      ON CONFLICT(id) DO UPDATE SET
+        url = excluded.url,
+        description = excluded.description,
+        type = excluded.type,
+        updatedAt = excluded.updatedAt
+    `;
 
 		this.db.prepare(sql).run(...values);
 	}

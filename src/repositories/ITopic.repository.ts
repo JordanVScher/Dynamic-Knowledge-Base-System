@@ -1,10 +1,12 @@
-import type { IResource } from "../entities/IResource";
-import type { ITopic } from "../entities/ITopic";
+import type { Resource } from "../entities/Resource";
+import type { Topic } from "../entities/Topic";
 
 export interface ITopicRepository {
-	create(topic: ITopic, resources?: IResource[]): ITopic;
-	findById(id: string): ITopic | null;
-	findChildren(parentId: string): ITopic[];
-	findParent(id: string): ITopic | null;
-	deleteById(id: string): void;
+	create(topic: Topic, resources?: Resource[]): Topic;
+	update(topic: Topic, resources?: Resource[]): void;
+	findById(id: string): Topic | null;
+	findByIdWithChildren(id: string): Topic | null;
+	findChildren(parentId: string): Topic[];
+	findParent(id: string): Topic | null;
+	deleteById(ids: string | string[]): void;
 }

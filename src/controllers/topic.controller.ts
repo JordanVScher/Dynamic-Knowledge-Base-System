@@ -39,16 +39,15 @@ export class TopicController {
 			topicRepo.create(topic, resourceEntities);
 
 			const [createdTopic, createdResources] = await Promise.all([
-				topicRepo.findById(topic.id),
+				topicRepo.findByIdWithChildren(topic.id),
 				resourceRepo.findByTopicId(topic.id),
 			]);
 
-			if (!createdTopic) {
-				return sendError(res, ErrorTypes.TOPIC_CREATE_FAILURE);
-			}
+			if (!createdTopic) return sendError(res, ErrorTypes.TOPIC_CREATE_FAILURE);
 
-			const response = toTopicResponseDTO(createdTopic, createdResources);
-			return res.status(201).json(response);
+			return res
+				.status(201)
+				.json(toTopicResponseDTO(createdTopic, createdResources));
 		} catch (err) {
 			console.error(err);
 			return sendError(res, ErrorTypes.INTERNAL_SERVER_ERROR);
@@ -61,7 +60,7 @@ export class TopicController {
 			const body: TopicUpdateDTO = req.body;
 
 			const topic = topicRepo.findById(topicId);
-			if (!topic) return res.status(404).json({ message: "Topic not found" });
+			if (!topic) return sendError(res, ErrorTypes.TOPIC_NOT_FOUND);
 
 			updateTopic(topic, body);
 
@@ -84,13 +83,11 @@ export class TopicController {
 			topicRepo.update(topic, resourceEntities);
 
 			const [updatedTopic, updatedResources] = await Promise.all([
-				topicRepo.findById(topicId),
+				topicRepo.findByIdWithChildren(topicId),
 				resourceRepo.findByTopicId(topicId),
 			]);
 
-			if (!updatedTopic) {
-				return sendError(res, ErrorTypes.TOPIC_UPDATE_FAILURE);
-			}
+			if (!updatedTopic) return sendError(res, ErrorTypes.TOPIC_UPDATE_FAILURE);
 
 			return res.json(toTopicResponseDTO(updatedTopic, updatedResources));
 		} catch (err) {
@@ -104,16 +101,14 @@ export class TopicController {
 			const { id } = req.params;
 			const { includeChildren, includeParent, includeResources } = req.query;
 
-			const topic = topicRepo.findById(id);
-			if (!topic) {
-				return sendError(res, ErrorTypes.TOPIC_NOT_FOUND);
-			}
+			const topic =
+				includeChildren === "true"
+					? topicRepo.findByIdWithChildren(id)
+					: topicRepo.findById(id);
+
+			if (!topic) return sendError(res, ErrorTypes.TOPIC_NOT_FOUND);
 
 			const response: TopicResponse = { ...topic };
-
-			if (includeChildren === "true") {
-				response.children = topicRepo.findChildren(id);
-			}
 
 			if (includeParent === "true" && topic.parentTopicId) {
 				response.parent = topicRepo.findById(topic.parentTopicId);
@@ -124,8 +119,8 @@ export class TopicController {
 			}
 
 			return res.json(response);
-		} catch (error) {
-			console.error("Error fetching topic:", error);
+		} catch (err) {
+			console.error("Error fetching topic:", err);
 			return sendError(res, ErrorTypes.INTERNAL_SERVER_ERROR);
 		}
 	};
@@ -134,9 +129,7 @@ export class TopicController {
 		const { id } = req.params;
 		const topic = topicRepo.findById(id);
 
-		if (!topic) {
-			return sendError(res, ErrorTypes.TOPIC_NOT_FOUND);
-		}
+		if (!topic) return sendError(res, ErrorTypes.TOPIC_NOT_FOUND);
 
 		try {
 			topicRepo.deleteById(id);

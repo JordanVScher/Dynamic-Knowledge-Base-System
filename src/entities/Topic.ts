@@ -8,6 +8,7 @@ export class Topic implements ITopic {
 	public parentTopicId?: string | null;
 	public readonly createdAt: Date;
 	public updatedAt?: Date;
+	public children: ITopic[] = []; // Composite
 
 	constructor(params: {
 		id: string;
@@ -25,6 +26,15 @@ export class Topic implements ITopic {
 		this.parentTopicId = params.parentTopicId ?? null;
 		this.createdAt = params.createdAt ?? new Date();
 		this.updatedAt = params.updatedAt;
+	}
+
+	// Composite methods
+	addChild(child: ITopic): void {
+		this.children.push(child);
+	}
+
+	removeChild(childId: string): void {
+		this.children = this.children.filter((c) => c.id !== childId);
 	}
 
 	isRoot(): boolean {

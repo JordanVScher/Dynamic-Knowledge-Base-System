@@ -7,6 +7,7 @@ export interface ITopic {
 	createdAt: Date;
 	updatedAt?: Date;
 
-	isRoot(): boolean;
-	hasParent(): boolean;
+	children?: ITopic[];
+	addChild?(child: ITopic): void;
+	removeChild?(childId: string): void;
 }

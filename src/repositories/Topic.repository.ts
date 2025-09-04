@@ -19,7 +19,7 @@ export class TopicRepository implements ITopicRepository {
 			this.db
 				.prepare(
 					`INSERT INTO topics (id, name, content, version, parentTopicId, createdAt, updatedAt)
-				 VALUES (?, ?, ?, ?, ?, ?, ?)`,
+					 VALUES (?, ?, ?, ?, ?, ?, ?)`,
 				)
 				.run(
 					topic.id,
@@ -28,10 +28,10 @@ export class TopicRepository implements ITopicRepository {
 					topic.version,
 					topic.parentTopicId,
 					topic.createdAt.toISOString(),
-					topic.updatedAt?.toISOString(),
+					topic.updatedAt?.toISOString() ?? topic.createdAt.toISOString(),
 				);
 
-			if (resources.length > 0) {
+			if (resources.length) {
 				this.resourceRepo.createMany(resources);
 			}
 		});
@@ -59,7 +59,7 @@ export class TopicRepository implements ITopicRepository {
 		});
 	}
 
-	findById(id: string): ITopic | null {
+	findById(id: string): Topic | null {
 		const row = this.db
 			.prepare(
 				`SELECT id, name, content, version, parentTopicId, createdAt, updatedAt FROM topics WHERE id = ?`,
@@ -79,6 +79,18 @@ export class TopicRepository implements ITopicRepository {
 		});
 	}
 
+	findByIdWithChildren(id: string): Topic | null {
+		const topic = this.findById(id);
+		if (!topic) return null;
+
+		const children = this.findChildren(id);
+		topic.children = children
+			.map((child) => this.findByIdWithChildren(child.id))
+			.filter((c): c is Topic => c !== null);
+
+		return topic;
+	}
+
 	findChildren(parentId: string): Topic[] {
 		const stmt = this.db.prepare(
 			"SELECT * FROM topics WHERE parentTopicId = ?",
@@ -86,7 +98,7 @@ export class TopicRepository implements ITopicRepository {
 		const rows = stmt.all(parentId) as ITopic[];
 
 		return rows.map(
-			(row: ITopic) =>
+			(row) =>
 				new Topic({
 					id: row.id,
 					name: row.name,
@@ -101,13 +113,12 @@ export class TopicRepository implements ITopicRepository {
 
 	findParent(id: string): Topic | null {
 		const stmt = this.db.prepare(`
-      SELECT p.* 
-      FROM topics t 
-      JOIN topics p ON t.parentTopicId = p.id 
-      WHERE t.id = ?
-    `);
+			SELECT p.* 
+			FROM topics t 
+			JOIN topics p ON t.parentTopicId = p.id 
+			WHERE t.id = ?
+		`);
 		const row = stmt.get(id) as ITopic;
-
 		if (!row) return null;
 
 		return new Topic({
@@ -121,22 +132,14 @@ export class TopicRepository implements ITopicRepository {
 		});
 	}
 
-	deleteById(id: string): void {
-		const topic = this.findById(id);
-		if (!topic) return;
-
-		this.db.transaction(() => {
-			const children = this.findChildren(id);
-			for (const child of children) {
-				this.deleteById(child.id);
-			}
-
-			const resources = this.resourceRepo.findByTopicId(id);
-			for (const resource of resources) {
-				this.resourceRepo.deleteById(resource.id);
-			}
-
-			this.db.prepare("DELETE FROM topics WHERE id = ?").run(id);
-		});
+	deleteById(ids: string | string[]): void {
+		if (Array.isArray(ids)) {
+			const stmt = this.db.prepare(
+				`DELETE FROM resources WHERE id IN (${ids.map(() => "?").join(",")})`,
+			);
+			stmt.run(...ids);
+		} else {
+			this.db.prepare("DELETE FROM resources WHERE id = ?").run(ids);
+		}
 	}
 }
