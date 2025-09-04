@@ -140,7 +140,7 @@ export class TopicController {
 
 		try {
 			topicRepo.deleteById(id);
-			sendMessage(res, Messages.TOPIC_DELETED_SUCCESS);
+			return sendMessage(res, Messages.TOPIC_DELETED_SUCCESS);
 		} catch (err) {
 			console.error("Error deleting topic:", err);
 			return sendError(res, ErrorTypes.INTERNAL_SERVER_ERROR);

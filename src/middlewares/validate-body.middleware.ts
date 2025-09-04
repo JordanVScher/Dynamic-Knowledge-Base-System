@@ -5,13 +5,9 @@ import { ZodError } from "zod";
 export const validateBody = (schema: ZodObject) => {
 	return (req: Request, res: Response, next: NextFunction) => {
 		try {
-			console.log("schema", schema);
-
 			schema.parse(req.body);
-			next();
+			return next();
 		} catch (err: unknown) {
-			console.log("err", err);
-
 			if (err instanceof ZodError) {
 				const errors = err.issues.map((issue) => ({
 					path: issue.path.join("."),
