@@ -33,7 +33,7 @@ router.delete("/:id", authorize("delete"), controller.deleteTopicById);
 router.get(
 	"/:topicKey/:version",
 	authorize("view"),
-	controller.getTopicByVersion
+	controller.getTopicByVersion,
 );
 
 export default router;

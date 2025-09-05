@@ -124,24 +124,25 @@ export class TopicRepository {
 		});
 	}
 
-// src/repositories/Topic.repository.ts
-findByTopicKeyAndVersion(topicKey: string, version: number): Topic | null {
-    const row = this.db
-        .prepare("SELECT * FROM topics WHERE topicKey = ? AND version = ? LIMIT 1")
-        .get(topicKey, version) as any;
+	// src/repositories/Topic.repository.ts
+	findByTopicKeyAndVersion(topicKey: string, version: number): Topic | null {
+		const row = this.db
+			.prepare(
+				"SELECT * FROM topics WHERE topicKey = ? AND version = ? LIMIT 1",
+			)
+			.get(topicKey, version) as any;
 
-    if (!row) return null;
+		if (!row) return null;
 
-    return new Topic({
-        id: row.id,
-        topicKey: row.topicKey,
-        name: row.name,
-        content: row.content,
-        version: row.version,
-        parentTopicId: row.parentTopicId,
-        createdAt: new Date(row.createdAt),
-        updatedAt: row.updatedAt ? new Date(row.updatedAt) : undefined,
-    });
-}
-
+		return new Topic({
+			id: row.id,
+			topicKey: row.topicKey,
+			name: row.name,
+			content: row.content,
+			version: row.version,
+			parentTopicId: row.parentTopicId,
+			createdAt: new Date(row.createdAt),
+			updatedAt: row.updatedAt ? new Date(row.updatedAt) : undefined,
+		});
+	}
 }
