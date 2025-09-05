@@ -1,5 +1,6 @@
 // src/controllers/topic.controller.ts
 import type { Request, Response } from "express";
+import { sendError } from "../helpers/errorHandler";
 import { ErrorTypes } from "../responses/ErrorTypes";
 import { Messages } from "../responses/Messages";
 import type { TopicTreeNode } from "../responses/TopicTreeNode";
@@ -83,19 +84,23 @@ export class TopicController {
 		}
 	};
 
-	getTopicTree = (req: Request, res: Response) => {
-		const { id } = req.params;
-
+	getTopicTree = async (req: Request, res: Response) => {
 		try {
-			const tree: TopicTreeNode = this.topicService.findTreeById(id);
-			return res.json(tree);
+			const { id } = req.params;
+			const { startId, endId } = req.query;
+
+			const result = await this.topicService.findTreeById(
+				id,
+				startId as string | undefined,
+				endId as string | undefined,
+			);
+
+			return res.json(result);
 		} catch (err: any) {
 			console.error(err);
-
 			if (err.message === "TOPIC_NOT_FOUND") {
 				return res.status(404).json({ error: "TOPIC_NOT_FOUND" });
 			}
-
 			return res.status(500).json({ error: "INTERNAL_SERVER_ERROR" });
 		}
 	};

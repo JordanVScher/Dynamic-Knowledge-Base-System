@@ -7,6 +7,7 @@ import {
 	bulkUpdateResources,
 } from "../factories/resource.factory";
 import { createTopic, updateTopic } from "../factories/topic.factory";
+import findShortestPath from "../helpers/find-shortest-path";
 import {
 	toResourceResponseList,
 	toTopicResponse,
@@ -14,7 +15,10 @@ import {
 import type { ResourceRepository } from "../repositories/Resource.repository";
 import type { TopicRepository } from "../repositories/Topic.repository";
 import type { TopicResponse } from "../responses/TopicResponse";
-import type { TopicTreeNode } from "../responses/TopicTreeNode";
+import type {
+	TopicPathResponse,
+	TopicTreeNode,
+} from "../responses/TopicTreeNode";
 
 export class TopicService {
 	constructor(
@@ -23,6 +27,13 @@ export class TopicService {
 	) {}
 
 	createTopic(data: CreateTopicRequestDTO): TopicResponse {
+  if (data.parentTopicId) {
+    const parentTopic = this.topicRepo.findById(data.parentTopicId);
+    if (!parentTopic) {
+      throw new Error("PARENT_TOPIC_NOT_FOUND");
+    }
+  }
+
 		const topic = createTopic({
 			name: data.name,
 			content: data.content,
@@ -77,7 +88,6 @@ export class TopicService {
 				...bulkCreateResources(toCreate, newTopic.id),
 			];
 
-			// Only create new resources (updates are already handled by updateMany inside factory)
 			this.resourceRepo.createMany(resourceEntities.filter((r) => !r.id));
 		}
 
@@ -128,9 +138,26 @@ export class TopicService {
 		return topic;
 	}
 
-	findTreeById(id: string): TopicTreeNode {
-		const tree = this.topicRepo.findTreeIdsById(id);
-		if (!tree) throw new Error("TOPIC_NOT_FOUND");
-		return tree;
+	async findTreeById(
+		rootId: string,
+		startId?: string,
+		endId?: string,
+	): Promise<TopicPathResponse> {
+		const tree = this.topicRepo.findTreeIdsById(rootId);
+
+		if (!tree)
+			return {
+				topicTree: { id: rootId, children: [] },
+				message: `Tree with rootId ${rootId} not found`,
+			};
+
+		if (!startId || !endId) return { topicTree: tree };
+
+		const pathResult = findShortestPath(tree, startId, endId);
+
+		return {
+			topicTree: tree,
+			...pathResult,
+		};
 	}
 }

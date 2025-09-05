@@ -1,5 +1,12 @@
 import { TopicService } from "../../src/services/topic.service";
 import { Topic } from "../../src/entities/Topic";
+import findShortestPath from "../../src/helpers/find-shortest-path";
+
+jest.mock("../../src/helpers/find-shortest-path", () => ({
+  __esModule: true,
+  default: jest.fn(),
+}));
+
 
 describe("TopicService", () => {
   let service: TopicService;
@@ -105,21 +112,33 @@ describe("TopicService", () => {
     });
   });
 
-describe("TopicService - getTopicTreeById", () => {
-  it("should throw if topic not found", () => {
-    mockTopicRepo.findTreeIdsById.mockReturnValue(null);
-    expect(() => service.findTreeById("root")).toThrow("TOPIC_NOT_FOUND");
+describe("TopicService.findTreeById", () => {
+  let topicRepo: any;
+  let resourceRepo: any;
+  let service: TopicService;
+
+  beforeEach(() => {
+    topicRepo = {
+      findTreeIdsById: jest.fn(),
+    };
+    resourceRepo = {};
+    service = new TopicService(topicRepo, resourceRepo);
   });
 
-  it("should return tree when found", () => {
-    const mockTree = { id: "root", children: [{ id: "child1", children: [] }] };
-    mockTopicRepo.findTreeIdsById.mockReturnValue(mockTree);
+  it("calls findShortestPath when both startId and endId provided", async () => {
+    const mockTree = { id: "root", children: [] };
+    const mockPath = { shortest_path: ["a", "b", "c"] };
 
-    const result = service.findTreeById("root");
+    topicRepo.findTreeIdsById.mockReturnValue(mockTree);
 
-    expect(result).toEqual(mockTree);
-    expect(mockTopicRepo.findTreeIdsById).toHaveBeenCalledWith("root");
+    // cast the default-exported function to mocked function
+    const mockedFindShortestPath = findShortestPath as jest.MockedFunction<typeof findShortestPath>;
+    mockedFindShortestPath.mockReturnValue(mockPath);
+
+    const result = await service.findTreeById("root", "a", "c");
+
+    expect(mockedFindShortestPath).toHaveBeenCalledWith(mockTree, "a", "c");
+    expect(result).toEqual({ topicTree: mockTree, shortest_path: ["a", "b", "c"] });
   });
-
 });
 });

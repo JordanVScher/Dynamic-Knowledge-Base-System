@@ -3,6 +3,8 @@ import { container } from "tsyringe";
 import { TopicController } from "../controllers/topic.controller";
 import { authorize } from "../middlewares/auth.middleware";
 import { validateBody } from "../middlewares/validate-body.middleware";
+import { validateQuery } from "../middlewares/validate-query.middleware";
+import { TopicTreeQuerySchema } from "../validators/path.validator";
 import {
 	CreateTopicRequestSchema,
 	TopicUpdateSchema,
@@ -30,12 +32,16 @@ router.get("/:id", authorize("view"), controller.getTopicById);
 
 router.delete("/:id", authorize("delete"), controller.deleteTopicById);
 
-router.get("/tree/:id", authorize("view"), controller.getTopicTree);
+router.get(
+	"/tree/:id",
+	authorize("view"),
+	validateQuery(TopicTreeQuerySchema),
+	controller.getTopicTree,
+);
 
 router.get(
-	"/:topicKey/:version",
+	"/key/:topicKey/version/:version",
 	authorize("view"),
 	controller.getTopicByVersion,
 );
-
 export default router;

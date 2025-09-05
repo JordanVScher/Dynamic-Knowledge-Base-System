@@ -1,4 +1,3 @@
-// tests/routes/topic-version.integration.spec.ts
 import express, { json } from "express";
 import request from "supertest";
 import { SQLiteConnection } from "../../src/config/db/SQLiteConnection";
@@ -7,7 +6,7 @@ import { ResourceRepository } from "../../src/repositories/Resource.repository";
 import { TopicService } from "../../src/services/topic.service";
 import { TopicController } from "../../src/controllers/topic.controller";
 
-describe("GET /topics/:topicKey/:version integration", () => {
+describe("GET /topics/key/:topicKey/version/:version integration", () => {
   let app: express.Express;
   let db: SQLiteConnection;
   let topicRepo: TopicRepository;
@@ -46,11 +45,14 @@ describe("GET /topics/:topicKey/:version integration", () => {
       )
     `).run();
 
-    // Setup express
+    // Setup express app
     app = express();
     app.use(json());
-    app.get("/:topicKey/:version", (req, res) =>
-      topicController.getTopicByVersion(req, res)
+
+    // Mount the route with new endpoint
+    app.get(
+      "/key/:topicKey/version/:version",
+      (req, res) => topicController.getTopicByVersion(req, res)
     );
   });
 
@@ -58,7 +60,7 @@ describe("GET /topics/:topicKey/:version integration", () => {
     const topicId = "11111111-1111-1111-1111-111111111111";
     const topicKey = "aaaa1111-aaaa-1111-aaaa-111111111111";
 
-    // Insert topic with exact topicKey and version
+    // Insert topic
     db.prepare(`
       INSERT INTO topics (id, topicKey, name, content, version, parentTopicId, createdAt, updatedAt)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
@@ -73,7 +75,7 @@ describe("GET /topics/:topicKey/:version integration", () => {
       new Date().toISOString()
     );
 
-    const res = await request(app).get(`/topics/${topicKey}/1`);
+    const res = await request(app).get(`/key/${topicKey}/version/1`);
 
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({
@@ -89,7 +91,8 @@ describe("GET /topics/:topicKey/:version integration", () => {
   });
 
   it("should return 404 if topic not found", async () => {
-    const res = await request(app).get("/nonexistent-topic/99");
+    const res = await request(app).get("/key/nonexistent-topic/version/99");
+
     expect(res.status).toBe(404);
     expect(res.body).toEqual({ error: "TOPIC_VERSION_NOT_FOUND" });
   });
