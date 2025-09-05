@@ -1,4 +1,3 @@
-// src/repositories/Resource.repository.ts
 import type { SQLiteConnection } from "../config/db/SQLiteConnection";
 import { Resource } from "../entities/Resource";
 import type { IResourceRepository } from "./IResource.repository";

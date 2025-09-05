@@ -18,10 +18,8 @@ describe("GET /topics/tree/:id integration", () => {
   jest.spyOn(console, "error").mockImplementation(() => {});
 
   beforeEach(() => {
-    // Setup in-memory SQLite DB
     db = new SQLiteConnection(":memory:");
 
-    // Create tables
     db.prepare(`
       CREATE TABLE topics (
         id TEXT PRIMARY KEY,
@@ -42,14 +40,12 @@ describe("GET /topics/tree/:id integration", () => {
     topicService = new TopicService(topicRepo, resourceRepo);
     topicController = new TopicController(topicService);
 
-    // Setup Express app
     app = express();
     app.use(json());
     app.get("/topics/tree/:id", (req, res) => topicController.getTopicTree(req, res));
   });
 
   it("should return the full topic tree recursively", async () => {
-    // Seed 3-level topic tree
     const rootId = randomUUID();
     const child1Id = randomUUID();
     const child2Id = randomUUID();
@@ -77,7 +73,7 @@ describe("GET /topics/tree/:id integration", () => {
   it("should return 404 if topic not found", async () => {
     const res = await request(app).get("/topics/tree/nonexistent");
 
-    expect(res.status).toBe(200); // Service returns a 200 with a message
+    expect(res.status).toBe(200);
     expect(res.body).toEqual({
       topicTree: { id: "nonexistent", children: [] },
       message: "Tree with rootId nonexistent not found",

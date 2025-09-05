@@ -3,7 +3,6 @@ import { getHealth } from "./health.controller";
 
 describe("Health Controller", () => {
 	it("should return status 200 and {status: 'ok'}", () => {
-		// Mock Express req/res objects
 		const req = {} as Request;
 		const res = {
 			status: jest.fn().mockReturnThis(),

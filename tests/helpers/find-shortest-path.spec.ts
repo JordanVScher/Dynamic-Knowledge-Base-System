@@ -29,7 +29,6 @@ describe("findShortestPathinTree", () => {
     const actualPath = maybeResult.shortest_path;
 
     expect(actualPath).toEqual(expectedPath);
-    // double-checking
     expect(actualPath).not.toBeNull();
     expect(actualPath?.length).toBe(4);
   });

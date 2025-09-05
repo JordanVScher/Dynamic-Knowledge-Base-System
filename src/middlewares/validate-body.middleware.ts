@@ -17,7 +17,6 @@ export const validateBody = (schema: ZodObject) => {
 
 				return res.status(400).json({ errors });
 			}
-			// fallback for unexpected errors
 			return res.status(400).json({ message: "Invalid request body" });
 		}
 	};

@@ -1,10 +1,9 @@
-// src/controllers/topic.controller.ts
 import type { Request, Response } from "express";
 import { sendError } from "../helpers/errorHandler";
 import { ErrorTypes } from "../responses/ErrorTypes";
 import { Messages } from "../responses/Messages";
-import type { TopicTreeNode } from "../responses/TopicTreeNode";
 import type { TopicService } from "../services/topic.service";
+import { ServiceError } from "../services/topic.service";
 
 export class TopicController {
 	constructor(private readonly topicService: TopicService) {}
@@ -15,9 +14,10 @@ export class TopicController {
 			return res.status(201).json(result);
 		} catch (err: any) {
 			console.error(err);
-			if (err.message === "TOPIC_CREATE_FAILURE")
-				return res.status(400).json({ error: ErrorTypes.TOPIC_CREATE_FAILURE });
-			return res.status(500).json({ error: ErrorTypes.INTERNAL_SERVER_ERROR });
+			if (err instanceof ServiceError) {
+				return sendError(res, ErrorTypes[err.errorType]);
+			}
+			return sendError(res, ErrorTypes.INTERNAL_SERVER_ERROR);
 		}
 	};
 
@@ -27,11 +27,10 @@ export class TopicController {
 			return res.json(result);
 		} catch (err: any) {
 			console.error(err);
-			if (err.message === "TOPIC_NOT_FOUND")
-				return res.status(404).json({ error: ErrorTypes.TOPIC_NOT_FOUND });
-			if (err.message === "TOPIC_UPDATE_FAILURE")
-				return res.status(400).json({ error: ErrorTypes.TOPIC_UPDATE_FAILURE });
-			return res.status(500).json({ error: ErrorTypes.INTERNAL_SERVER_ERROR });
+			if (err instanceof ServiceError) {
+				return sendError(res, ErrorTypes[err.errorType]);
+			}
+			return sendError(res, ErrorTypes.INTERNAL_SERVER_ERROR);
 		}
 	};
 
@@ -50,9 +49,10 @@ export class TopicController {
 			return res.json(result);
 		} catch (err: any) {
 			console.error(err);
-			if (err.message === "TOPIC_NOT_FOUND")
-				return res.status(404).json({ error: ErrorTypes.TOPIC_NOT_FOUND });
-			return res.status(500).json({ error: ErrorTypes.INTERNAL_SERVER_ERROR });
+			if (err instanceof ServiceError) {
+				return sendError(res, ErrorTypes[err.errorType]);
+			}
+			return sendError(res, ErrorTypes.INTERNAL_SERVER_ERROR);
 		}
 	};
 
@@ -62,9 +62,10 @@ export class TopicController {
 			return res.json({ message: Messages.TOPIC_DELETED_SUCCESS });
 		} catch (err: any) {
 			console.error(err);
-			if (err.message === "TOPIC_NOT_FOUND")
-				return res.status(404).json({ error: ErrorTypes.TOPIC_NOT_FOUND });
-			return res.status(500).json({ error: ErrorTypes.INTERNAL_SERVER_ERROR });
+			if (err instanceof ServiceError) {
+				return sendError(res, ErrorTypes[err.errorType]);
+			}
+			return sendError(res, ErrorTypes.INTERNAL_SERVER_ERROR);
 		}
 	};
 
@@ -78,9 +79,10 @@ export class TopicController {
 			return res.json(topic);
 		} catch (err: any) {
 			console.error(err);
-			if (err.message === "TOPIC_VERSION_NOT_FOUND")
-				return res.status(404).json({ error: "TOPIC_VERSION_NOT_FOUND" });
-			return res.status(500).json({ error: "INTERNAL_SERVER_ERROR" });
+			if (err instanceof ServiceError) {
+				return sendError(res, ErrorTypes[err.errorType]);
+			}
+			return sendError(res, ErrorTypes.INTERNAL_SERVER_ERROR);
 		}
 	};
 
@@ -98,10 +100,10 @@ export class TopicController {
 			return res.json(result);
 		} catch (err: any) {
 			console.error(err);
-			if (err.message === "TOPIC_NOT_FOUND") {
-				return res.status(404).json({ error: "TOPIC_NOT_FOUND" });
+			if (err instanceof ServiceError) {
+				return sendError(res, ErrorTypes[err.errorType]);
 			}
-			return res.status(500).json({ error: "INTERNAL_SERVER_ERROR" });
+			return sendError(res, ErrorTypes.INTERNAL_SERVER_ERROR);
 		}
 	};
 }

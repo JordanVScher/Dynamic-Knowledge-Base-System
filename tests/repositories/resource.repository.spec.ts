@@ -1,4 +1,3 @@
-// tests/ResourceRepository.spec.ts
 import { createInMemoryDB} from "../utils/in-memory-db"
 import { ResourceRepository } from "../../src/repositories/Resource.repository";
 import { Resource } from "../../src/entities/Resource";

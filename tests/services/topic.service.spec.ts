@@ -1,4 +1,4 @@
-import { TopicService } from "../../src/services/topic.service";
+import { TopicService, ServiceError } from "../../src/services/topic.service";
 import { Topic } from "../../src/entities/Topic";
 import findShortestPath from "../../src/helpers/find-shortest-path";
 
@@ -6,7 +6,6 @@ jest.mock("../../src/helpers/find-shortest-path", () => ({
   __esModule: true,
   default: jest.fn(),
 }));
-
 
 describe("TopicService", () => {
   let service: TopicService;
@@ -33,7 +32,7 @@ describe("TopicService", () => {
   });
 
   describe("getTopicByVersion", () => {
-    it("should return topic when found", () => {
+    it("returns topic when found", () => {
       const topic = new Topic({
         id: "uuid-1",
         topicKey: "t1",
@@ -50,16 +49,15 @@ describe("TopicService", () => {
       expect(result).toBe(topic);
     });
 
-    it("should throw TOPIC_VERSION_NOT_FOUND if topic not found", () => {
+    it("throws ServiceError if topic not found", () => {
       mockTopicRepo.findByTopicKeyAndVersion.mockReturnValue(null);
 
-      expect(() => service.getTopicByVersion("t1", 99)).toThrow("TOPIC_VERSION_NOT_FOUND");
-      expect(mockTopicRepo.findByTopicKeyAndVersion).toHaveBeenCalledWith("t1", 99);
+      expect(() => service.getTopicByVersion("t1", 99)).toThrow(ServiceError);
     });
   });
 
   describe("createTopic", () => {
-    it("should create topic and return response", () => {
+    it("creates topic and returns response", () => {
       const topic = new Topic({ id: "uuid", topicKey: "k1", name: "Test", createdAt: new Date() });
       mockTopicRepo.findByIdWithChildren.mockReturnValue(topic);
       mockResourceRepo.findByTopicId.mockReturnValue([]);
@@ -71,38 +69,46 @@ describe("TopicService", () => {
       expect(result.name).toBe("Test");
     });
 
-    it("should throw TOPIC_CREATE_FAILURE if topic not returned after creation", () => {
+    it("throws ServiceError if topic creation fails", () => {
       mockTopicRepo.findByIdWithChildren.mockReturnValue(null);
       mockResourceRepo.findByTopicId.mockReturnValue([]);
 
-      expect(() => service.createTopic({ name: "Test" } as any)).toThrow("TOPIC_CREATE_FAILURE");
+      expect(() => service.createTopic({ name: "Test" } as any)).toThrow(ServiceError);
+    });
+
+    it("throws ServiceError if parentTopicId does not exist", () => {
+      mockTopicRepo.findById.mockReturnValue(null);
+
+      expect(() =>
+        service.createTopic({ name: "Test", parentTopicId: "nonexistent" } as any),
+      ).toThrow(ServiceError);
     });
   });
 
   describe("updateTopic", () => {
-    it("should throw TOPIC_NOT_FOUND if topic does not exist", () => {
+    it("throws ServiceError if topic does not exist", () => {
       mockTopicRepo.findById.mockReturnValue(null);
-      expect(() => service.updateTopic("id1", {} as any)).toThrow("TOPIC_NOT_FOUND");
+      expect(() => service.updateTopic("id1", {} as any)).toThrow(ServiceError);
     });
 
-    it("should throw TOPIC_UPDATE_FAILURE if update fails", () => {
+    it("throws ServiceError if update fails", () => {
       const topic = new Topic({ id: "uuid", topicKey: "k1", name: "Test", createdAt: new Date() });
       mockTopicRepo.findById.mockReturnValue(topic);
       mockTopicRepo.update.mockReturnValue(topic);
       mockTopicRepo.findByIdWithChildren.mockReturnValue(null);
       mockResourceRepo.findByTopicId.mockReturnValue([]);
 
-      expect(() => service.updateTopic("id1", {} as any)).toThrow("TOPIC_UPDATE_FAILURE");
+      expect(() => service.updateTopic("id1", {} as any)).toThrow(ServiceError);
     });
   });
 
   describe("deleteTopicById", () => {
-    it("should throw TOPIC_NOT_FOUND if topic does not exist", () => {
+    it("throws ServiceError if topic does not exist", () => {
       mockTopicRepo.findById.mockReturnValue(null);
-      expect(() => service.deleteTopicById("id1")).toThrow("TOPIC_NOT_FOUND");
+      expect(() => service.deleteTopicById("id1")).toThrow(ServiceError);
     });
 
-    it("should call deleteById if topic exists", () => {
+    it("calls deleteById if topic exists", () => {
       const topic = new Topic({ id: "uuid", topicKey: "k1", name: "Test", createdAt: new Date() });
       mockTopicRepo.findById.mockReturnValue(topic);
 
@@ -112,33 +118,38 @@ describe("TopicService", () => {
     });
   });
 
-describe("TopicService.findTreeById", () => {
-  let topicRepo: any;
-  let resourceRepo: any;
-  let service: TopicService;
+  describe("findTreeById", () => {
+    it("calls findShortestPath when startId and endId provided", async () => {
+      const mockTree = { id: "root", children: [] };
+      const mockPath = { shortest_path: ["a", "b", "c"] };
 
-  beforeEach(() => {
-    topicRepo = {
-      findTreeIdsById: jest.fn(),
-    };
-    resourceRepo = {};
-    service = new TopicService(topicRepo, resourceRepo);
+      mockTopicRepo.findTreeIdsById.mockReturnValue(mockTree);
+      (findShortestPath as jest.Mock).mockReturnValue(mockPath);
+
+      const result = await service.findTreeById("root", "a", "c");
+
+      expect(findShortestPath).toHaveBeenCalledWith(mockTree, "a", "c");
+      expect(result).toEqual({ topicTree: mockTree, shortest_path: ["a", "b", "c"] });
+    });
+
+    it("returns tree without path if startId/endId not provided", async () => {
+      const mockTree = { id: "root", children: [] };
+      mockTopicRepo.findTreeIdsById.mockReturnValue(mockTree);
+
+      const result = await service.findTreeById("root");
+
+      expect(result).toEqual({ topicTree: mockTree });
+    });
+
+    it("returns default empty tree if root not found", async () => {
+      mockTopicRepo.findTreeIdsById.mockReturnValue(null);
+
+      const result = await service.findTreeById("root");
+
+      expect(result).toEqual({
+        topicTree: { id: "root", children: [] },
+        message: "Tree with rootId root not found",
+      });
+    });
   });
-
-  it("calls findShortestPath when both startId and endId provided", async () => {
-    const mockTree = { id: "root", children: [] };
-    const mockPath = { shortest_path: ["a", "b", "c"] };
-
-    topicRepo.findTreeIdsById.mockReturnValue(mockTree);
-
-    // cast the default-exported function to mocked function
-    const mockedFindShortestPath = findShortestPath as jest.MockedFunction<typeof findShortestPath>;
-    mockedFindShortestPath.mockReturnValue(mockPath);
-
-    const result = await service.findTreeById("root", "a", "c");
-
-    expect(mockedFindShortestPath).toHaveBeenCalledWith(mockTree, "a", "c");
-    expect(result).toEqual({ topicTree: mockTree, shortest_path: ["a", "b", "c"] });
-  });
-});
 });

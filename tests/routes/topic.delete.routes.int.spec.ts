@@ -1,4 +1,3 @@
-// tests/routes/topic.delete.routes.int.spec.ts
 import request from "supertest";
 import express, { json } from "express";
 import { randomUUID } from "node:crypto";
@@ -77,7 +76,6 @@ describe("DELETE /topic/:id integration", () => {
     const res = await request(app).delete(`/topic/${topic.id}`);
     expect(res.status).toBe(200);
 
-    // Verify topic is actually deleted
     const fetched = topicRepo.findById(topic.id);
     expect(fetched).toBeNull();
   });
@@ -114,7 +112,6 @@ describe("DELETE /topic/:id integration", () => {
     const res = await request(app).delete(`/topic/${topic.id}`);
     expect(res.status).toBe(200);
 
-    // Verify resources are deleted
     const resources = resourceRepo.findByTopicId(topic.id);
     expect(resources).toHaveLength(0);
   });
@@ -142,7 +139,6 @@ describe("DELETE /topic/:id integration", () => {
     const res = await request(app).delete(`/topic/${parent.id}`);
     expect(res.status).toBe(200);
 
-    // Child should still exist but parentTopicId remains as is
     const fetchedChild = topicRepo.findById(child.id);
     expect(fetchedChild).toBeDefined();
     expect(fetchedChild?.parentTopicId).toBe(parent.id);

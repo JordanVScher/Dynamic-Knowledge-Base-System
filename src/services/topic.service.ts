@@ -17,8 +17,17 @@ import type { TopicRepository } from "../repositories/Topic.repository";
 import type { TopicResponse } from "../responses/TopicResponse";
 import type {
 	TopicPathResponse,
-	TopicTreeNode,
 } from "../responses/TopicTreeNode";
+import { ErrorTypes } from "../responses/ErrorTypes";
+
+export class ServiceError extends Error {
+	public readonly errorType: keyof typeof ErrorTypes;
+
+	constructor(errorType: keyof typeof ErrorTypes) {
+		super(errorType);
+		this.errorType = errorType;
+	}
+}
 
 export class TopicService {
 	constructor(
@@ -27,12 +36,10 @@ export class TopicService {
 	) {}
 
 	createTopic(data: CreateTopicRequestDTO): TopicResponse {
-  if (data.parentTopicId) {
-    const parentTopic = this.topicRepo.findById(data.parentTopicId);
-    if (!parentTopic) {
-      throw new Error("PARENT_TOPIC_NOT_FOUND");
-    }
-  }
+		if (data.parentTopicId) {
+			const parentTopic = this.topicRepo.findById(data.parentTopicId);
+			if (!parentTopic) throw new ServiceError("PARENT_TOPIC_NOT_FOUND");
+		}
 
 		const topic = createTopic({
 			name: data.name,
@@ -44,19 +51,20 @@ export class TopicService {
 			data.resources ?? [],
 			topic.id,
 		);
+
 		this.topicRepo.create(topic, resources);
 
 		const createdTopic = this.topicRepo.findByIdWithChildren(topic.id);
 		const createdResources = this.resourceRepo.findByTopicId(topic.id);
 
-		if (!createdTopic) throw new Error("TOPIC_CREATE_FAILURE");
+		if (!createdTopic) throw new ServiceError("TOPIC_CREATE_FAILURE");
 
 		return toTopicResponse(createdTopic, createdResources);
 	}
 
 	updateTopic(id: string, data: TopicUpdateDTO): TopicResponse {
 		const currentTopic = this.topicRepo.findById(id);
-		if (!currentTopic) throw new Error("TOPIC_NOT_FOUND");
+		if (!currentTopic) throw new ServiceError("TOPIC_NOT_FOUND");
 
 		updateTopic(currentTopic, data);
 		const newTopic = this.topicRepo.update(currentTopic);
@@ -69,9 +77,7 @@ export class TopicService {
 				.map((r) => {
 					const existing = existingResources.find((er) => er.id === r.id);
 					if (!existing)
-						throw new Error(
-							`Resource ${r.id} does not exist or belong to topic ${id}`,
-						);
+						throw new ServiceError("RESOURCE_NOT_FOUND_ON_TOPIC");
 					return { existing, ...r };
 				});
 
@@ -94,7 +100,7 @@ export class TopicService {
 		const updatedTopic = this.topicRepo.findByIdWithChildren(newTopic.id);
 		const updatedResources = this.resourceRepo.findByTopicId(newTopic.id);
 
-		if (!updatedTopic) throw new Error("TOPIC_UPDATE_FAILURE");
+		if (!updatedTopic) throw new ServiceError("TOPIC_UPDATE_FAILURE");
 
 		return toTopicResponse(updatedTopic, updatedResources);
 	}
@@ -109,7 +115,7 @@ export class TopicService {
 			? this.topicRepo.findByIdWithChildren(id)
 			: this.topicRepo.findById(id);
 
-		if (!topic) throw new Error("TOPIC_NOT_FOUND");
+		if (!topic) throw new ServiceError("TOPIC_NOT_FOUND");
 
 		const resources = includeResources
 			? toResourceResponseList(this.resourceRepo.findByTopicId(id))
@@ -127,14 +133,14 @@ export class TopicService {
 
 	deleteTopicById(id: string): void {
 		const topic = this.topicRepo.findById(id);
-		if (!topic) throw new Error("TOPIC_NOT_FOUND");
+		if (!topic) throw new ServiceError("TOPIC_NOT_FOUND");
 
 		this.topicRepo.deleteById(id);
 	}
 
 	getTopicByVersion(topicKey: string, version: number): Topic {
 		const topic = this.topicRepo.findByTopicKeyAndVersion(topicKey, version);
-		if (!topic) throw new Error("TOPIC_VERSION_NOT_FOUND");
+		if (!topic) throw new ServiceError("TOPIC_VERSION_NOT_FOUND");
 		return topic;
 	}
 

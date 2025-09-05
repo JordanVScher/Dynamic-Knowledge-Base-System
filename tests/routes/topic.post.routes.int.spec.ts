@@ -1,7 +1,5 @@
-// tests/routes/topic.post.routes.int.spec.ts
 import request from "supertest";
 import express, { json } from "express";
-import { randomUUID } from "node:crypto";
 import { TopicController } from "../../src/controllers/topic.controller";
 import { TopicRepository } from "../../src/repositories/Topic.repository";
 import { ResourceRepository } from "../../src/repositories/Resource.repository";
@@ -82,7 +80,6 @@ describe("POST /topic integration", () => {
   });
 
   it("should create a child topic with parent and its own resources", async () => {
-    // Create parent topic first
     const parentRes = await request(app).post("/topic").send({
       name: "Parent Topic",
       content: "Parent content",

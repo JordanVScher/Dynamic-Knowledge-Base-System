@@ -1,4 +1,3 @@
-// tests/routes/topic.get.routes.int.spec.ts
 import request from "supertest";
 import express, { json } from "express";
 import { randomUUID } from "node:crypto";
@@ -196,7 +195,7 @@ describe("GET /topic/:id integration", () => {
     );
     expect(res.status).toBe(200);
     expect(res.body.children).toBeDefined();
-    expect(res.body.children).toHaveLength(0); // child has no children
+    expect(res.body.children).toHaveLength(0);
     expect(res.body.parentTopicId).toBeDefined();
     expect(res.body.parentTopicId).toBe(parent.id);
     expect(res.body.resources).toBeDefined();

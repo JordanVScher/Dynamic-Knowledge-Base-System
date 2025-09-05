@@ -37,7 +37,7 @@ describe("validateQuery middleware", () => {
       page: z.string(),
     });
 
-    mockReq.query = { page: "1" }; // missing 'id'
+    mockReq.query = { page: "1" };
 
     const middleware = validateQuery(schema);
     middleware(mockReq, mockRes, mockNext);

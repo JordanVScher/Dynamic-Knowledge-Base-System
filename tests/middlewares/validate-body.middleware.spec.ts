@@ -29,7 +29,7 @@ describe("validateBody middleware", () => {
 
   it("should return 400 with Zod errors if schema is invalid", () => {
     const schema = z.object({ name: z.string() });
-    mockReq.body = { name: 123 }; // invalid type
+    mockReq.body = { name: 123 };
 
     const middleware = validateBody(schema);
     middleware(mockReq, mockRes, mockNext);

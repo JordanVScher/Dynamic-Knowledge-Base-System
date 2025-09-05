@@ -1,4 +1,3 @@
-// src/repositories/Topic.repository.ts
 import type { SQLiteConnection } from "../config/db/SQLiteConnection";
 import type { Resource } from "../entities/Resource";
 import { Topic } from "../entities/Topic";
