@@ -1,4 +1,4 @@
-import type { ResourceResponse } from "./ResourceResponse";
+import type { ResourceResponse } from "./resource-response";
 
 export interface TopicResponse {
 	id: string;

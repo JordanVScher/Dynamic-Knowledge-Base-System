@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ResourceType } from "../entities/enum/ResourceType";
+import { ResourceType } from "../entities/enum/resource-type.enum";
 
 const ResourceSchema = z.object({
 	url: z.string().url("Invalid URL"),

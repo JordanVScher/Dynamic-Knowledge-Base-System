@@ -1,4 +1,4 @@
-import type { ErrorResponse } from "./ErrorResponse";
+import type { ErrorResponse } from "./error-response";
 
 export const ErrorTypes: Record<string, ErrorResponse> = {
 	TOPIC_NOT_FOUND: { message: "Topic not found", code: 404 },

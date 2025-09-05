@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import { db } from "../config/db/connection";
-import { UserRepository } from "../repositories/User.repository";
+import { UserRepository } from "../repositories/user.repository";
 import { PermissionContext } from "../strategies/permission-context";
 
 export const authorize =

@@ -1,6 +1,6 @@
 import { TopicController } from "../../src/controllers/topic.controller";
-import { Messages } from "../../src/responses/Messages";
-import type { TopicResponse } from "../../src/responses/TopicResponse";
+import { Messages } from "../../src/responses/messages";
+import type { TopicResponse } from "../../src/responses/topic-response";
 import type { TopicService } from "../../src/services/topic.service";
 
 describe("TopicController", () => {

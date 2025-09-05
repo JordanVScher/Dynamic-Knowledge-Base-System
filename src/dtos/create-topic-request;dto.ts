@@ -1,4 +1,4 @@
-import type { CreateResourceDTO } from "./CreateResourceDTO";
+import type { CreateResourceDTO } from "./create-resource.dto";
 
 export interface CreateTopicRequestDTO {
 	name: string;

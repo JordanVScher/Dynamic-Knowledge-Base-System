@@ -1,11 +1,11 @@
 // src/config/container.ts
 import { container } from "tsyringe";
 import { TopicController } from "../controllers/topic.controller";
-import { ResourceRepository } from "../repositories/Resource.repository";
-import { TopicRepository } from "../repositories/Topic.repository";
-import { UserRepository } from "../repositories/User.repository";
+import { ResourceRepository } from "../repositories/resource.repository";
+import { TopicRepository } from "../repositories/topic.repository";
+import { UserRepository } from "../repositories/user.repository";
 import { TopicService } from "../services/topic.service";
-import { SQLiteConnection } from "./db/SQLiteConnection";
+import { SQLiteConnection } from "./db/sqllite-connection";
 
 // --- Create DB instance manually ---
 const sqliteConnection = new SQLiteConnection();

@@ -1,4 +1,4 @@
-import { UserRole } from "../entities/enum/UserRole";
+import { UserRole } from "../entities/enum/user-role.enum";
 import type { IUser } from "../entities/IUser";
 import { AdminStrategy } from "./admin.strategy";
 import { EditorStrategy } from "./editor.strategy";

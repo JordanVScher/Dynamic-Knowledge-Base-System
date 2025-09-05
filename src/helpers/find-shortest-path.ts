@@ -1,7 +1,7 @@
 import type {
 	TopicPathResponse,
 	TopicTreeNode,
-} from "../responses/TopicTreeNode";
+} from "../responses/topic-tree-node";
 
 const walkTreeToFindTarget = (
 	currentNode: TopicTreeNode,

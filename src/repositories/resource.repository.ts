@@ -1,6 +1,6 @@
-import type { SQLiteConnection } from "../config/db/SQLiteConnection";
+import type { SQLiteConnection } from "../config/db/sqllite-connection";
 import { Resource } from "../entities/Resource";
-import type { IResourceRepository } from "./IResource.repository";
+import type { IResourceRepository } from "./iresource.repository";
 
 export class ResourceRepository implements IResourceRepository {
 	constructor(private readonly db: SQLiteConnection) {}

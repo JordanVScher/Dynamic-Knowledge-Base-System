@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import { sendError } from "../helpers/errorHandler";
-import { ErrorTypes } from "../responses/ErrorTypes";
-import { Messages } from "../responses/Messages";
+import { ErrorTypes } from "../responses/error-types";
+import { Messages } from "../responses/messages";
 import type { TopicService } from "../services/topic.service";
 import { ServiceError } from "../services/topic.service";
 

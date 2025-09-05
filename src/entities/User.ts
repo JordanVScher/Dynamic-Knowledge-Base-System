@@ -1,4 +1,4 @@
-import type { UserRole } from "./enum/UserRole";
+import type { UserRole } from "./enum/user-role.enum";
 import type { IUser } from "./IUser";
 
 export class User implements IUser {

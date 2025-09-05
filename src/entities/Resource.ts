@@ -1,4 +1,4 @@
-import { ResourceType } from "./enum/ResourceType";
+import { ResourceType } from "./enum/resource-type.enum";
 import type { IResource } from "./IResource";
 
 export class Resource implements IResource {

@@ -1,7 +1,7 @@
 import { createInMemoryDB} from "../utils/in-memory-db"
-import { ResourceRepository } from "../../src/repositories/Resource.repository";
+import { ResourceRepository } from "../../src/repositories/resource.repository";
 import { Resource } from "../../src/entities/Resource";
-import { ResourceType } from "../../src/entities/enum/ResourceType";
+import { ResourceType } from "../../src/entities/enum/resource-type.enum";
 
 describe("ResourceRepository", () => {
   let db: ReturnType<typeof createInMemoryDB>;

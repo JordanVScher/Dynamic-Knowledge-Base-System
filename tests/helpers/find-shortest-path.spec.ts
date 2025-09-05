@@ -1,5 +1,5 @@
 import findShortestPathinTree from "../../src/helpers/find-shortest-path";
-import type { TopicTreeNode } from "../../src/responses/TopicTreeNode";
+import type { TopicTreeNode } from "../../src/responses/topic-tree-node";
 
 describe("findShortestPathinTree", () => {
   let treeForTestingPurposes: TopicTreeNode;

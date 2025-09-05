@@ -1,4 +1,4 @@
-import type { ResourceResponseDTO } from "./ResourceResponseDTO";
+import type { ResourceResponseDTO } from "./resource-response.dto";
 
 export interface TopicResponseDTO {
 	id: string;

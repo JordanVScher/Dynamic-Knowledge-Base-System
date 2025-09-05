@@ -1,9 +1,9 @@
 import { createInMemoryDB } from "../utils/in-memory-db";
-import { TopicRepository } from "../../src/repositories/Topic.repository";
-import { ResourceRepository } from "../../src/repositories/Resource.repository";
+import { TopicRepository } from "../../src/repositories/topic.repository";
+import { ResourceRepository } from "../../src/repositories/resource.repository";
 import { Topic } from "../../src/entities/Topic";
 import { Resource } from "../../src/entities/Resource";
-import { ResourceType } from "../../src/entities/enum/ResourceType";
+import { ResourceType } from "../../src/entities/enum/resource-type.enum";
 import { randomUUID } from "node:crypto";
 
 describe("TopicRepository", () => {

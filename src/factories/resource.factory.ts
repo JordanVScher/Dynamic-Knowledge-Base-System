@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import type { ResourceType } from "../entities/enum/ResourceType";
+import type { ResourceType } from "../entities/enum/resource-type.enum";
 import { Resource } from "../entities/Resource";
 
 export interface CreateResourceDTO {

@@ -1,8 +1,8 @@
 
 import { createInMemoryDB} from "../utils/in-memory-db"
-import { UserRepository } from "../../src/repositories/User.repository";
+import { UserRepository } from "../../src/repositories/user.repository";
 import { User } from "../../src/entities/User";
-import { UserRole } from "../../src/entities/enum/UserRole";
+import { UserRole } from "../../src/entities/enum/user-role.enum";
 
 describe("UserRepository", () => {
   let db: ReturnType<typeof createInMemoryDB>;

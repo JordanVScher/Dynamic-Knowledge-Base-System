@@ -2,10 +2,10 @@ import request from "supertest";
 import express, { json } from "express";
 import { randomUUID } from "node:crypto";
 import { TopicController } from "../../src/controllers/topic.controller";
-import { TopicRepository } from "../../src/repositories/Topic.repository";
-import { ResourceRepository } from "../../src/repositories/Resource.repository";
+import { TopicRepository } from "../../src/repositories/topic.repository";
+import { ResourceRepository } from "../../src/repositories/resource.repository";
 import { TopicService } from "../../src/services/topic.service";
-import { SQLiteConnection } from "../../src/config/db/SQLiteConnection";
+import { SQLiteConnection } from "../../src/config/db/sqllite-connection";
 
 describe("GET /topics/tree/:id integration", () => {
   let app: express.Express;

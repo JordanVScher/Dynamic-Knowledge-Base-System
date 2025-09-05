@@ -1,8 +1,8 @@
-import type { SQLiteConnection } from "../config/db/SQLiteConnection";
+import type { SQLiteConnection } from "../config/db/sqllite-connection";
 import type { Resource } from "../entities/Resource";
 import { Topic } from "../entities/Topic";
-import type { TopicTreeNode } from "../responses/TopicTreeNode";
-import type { ResourceRepository } from "./Resource.repository";
+import type { TopicTreeNode } from "../responses/topic-tree-node";
+import type { ResourceRepository } from "./resource.repository";
 
 export class TopicRepository {
 	constructor(

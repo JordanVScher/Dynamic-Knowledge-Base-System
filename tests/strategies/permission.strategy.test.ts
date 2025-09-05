@@ -1,5 +1,5 @@
-import { UserRole } from "../entities/enum/UserRole";
-import { PermissionContext } from "./permission-context";
+import { UserRole } from "../../src/entities/enum/user-role.enum";
+import { PermissionContext } from "../../src/strategies/permission-context";
 
 describe("PermissionContext", () => {
 	const baseUser = (role: UserRole) => ({

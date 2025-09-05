@@ -1,7 +1,7 @@
 import type { ITopic } from "../entities/ITopic";
 import type { Resource } from "../entities/Resource";
-import type { ResourceResponse } from "../responses/ResourceResponse";
-import type { TopicResponse } from "../responses/TopicResponse";
+import type { ResourceResponse } from "../responses/resource-response";
+import type { TopicResponse } from "../responses/topic-response";
 
 export function toResourceResponse(resource: Resource): ResourceResponse {
 	return {

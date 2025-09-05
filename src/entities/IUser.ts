@@ -1,4 +1,4 @@
-import type { UserRole } from "./enum/UserRole";
+import type { UserRole } from "./enum/user-role.enum";
 
 export interface IUser {
 	id: string;

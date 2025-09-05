@@ -1,4 +1,4 @@
-import type { ResourceType } from "../entities/enum/ResourceType";
+import type { ResourceType } from "../entities/enum/resource-type.enum";
 
 export interface CreateResourceDTO {
 	url: string;

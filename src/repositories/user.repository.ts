@@ -1,7 +1,7 @@
-import type { SQLiteConnection } from "../config/db/SQLiteConnection";
+import type { SQLiteConnection } from "../config/db/sqllite-connection";
 import type { IUser } from "../entities/IUser";
 import { User } from "../entities/User";
-import type { IUserRepository } from "./IUser.repository";
+import type { IUserRepository } from "./iuser.repository";
 
 export class UserRepository implements IUserRepository {
 	constructor(private readonly db: SQLiteConnection) {}

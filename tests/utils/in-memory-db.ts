@@ -1,4 +1,4 @@
-import { SQLiteConnection } from "../../src/config/db/SQLiteConnection";
+import { SQLiteConnection } from "../../src/config/db/sqllite-connection";
 
 export function createInMemoryDB(): SQLiteConnection {
   const db = new SQLiteConnection(":memory:");

@@ -1,11 +1,10 @@
 import express, { json } from "express";
 import request from "supertest";
-import { SQLiteConnection } from "../../src/config/db/SQLiteConnection";
-import { TopicRepository } from "../../src/repositories/Topic.repository";
-import { ResourceRepository } from "../../src/repositories/Resource.repository";
-import { ServiceError, TopicService } from "../../src/services/topic.service";
+import { SQLiteConnection } from "../../src/config/db/sqllite-connection";
+import { TopicRepository } from "../../src/repositories/topic.repository";
+import { ResourceRepository } from "../../src/repositories/resource.repository";
+import { TopicService } from "../../src/services/topic.service";
 import { TopicController } from "../../src/controllers/topic.controller";
-import { ErrorTypes } from "../../src/responses/ErrorTypes";
 
 describe("GET /topics/key/:topicKey/version/:version integration", () => {
   let app: express.Express;

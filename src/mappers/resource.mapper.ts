@@ -1,4 +1,4 @@
-import type { ResourceResponseDTO } from "../dtos/ResourceResponseDTO";
+import type { ResourceResponseDTO } from "../dtos/resource-response.dto";
 import type { Resource } from "../entities/Resource";
 
 export function toResourceResponseDTO(resource: Resource): ResourceResponseDTO {

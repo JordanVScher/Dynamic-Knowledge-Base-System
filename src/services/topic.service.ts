@@ -1,4 +1,4 @@
-import type { CreateTopicRequestDTO } from "../dtos/CreateTopicRequestDTO";
+import type { CreateTopicRequestDTO } from "../dtos/create-topic-request;dto";
 import type { TopicUpdateDTO } from "../dtos/topic-update.dto";
 import type { Resource } from "../entities/Resource";
 import type { Topic } from "../entities/Topic";
@@ -12,13 +12,11 @@ import {
 	toResourceResponseList,
 	toTopicResponse,
 } from "../mappers/topic.mapper";
-import type { ResourceRepository } from "../repositories/Resource.repository";
-import type { TopicRepository } from "../repositories/Topic.repository";
-import type { TopicResponse } from "../responses/TopicResponse";
-import type {
-	TopicPathResponse,
-} from "../responses/TopicTreeNode";
-import { ErrorTypes } from "../responses/ErrorTypes";
+import type { ResourceRepository } from "../repositories/resource.repository";
+import type { TopicRepository } from "../repositories/topic.repository";
+import type { ErrorTypes } from "../responses/error-types";
+import type { TopicResponse } from "../responses/topic-response";
+import type { TopicPathResponse } from "../responses/topic-tree-node";
 
 export class ServiceError extends Error {
 	public readonly errorType: keyof typeof ErrorTypes;
@@ -76,8 +74,7 @@ export class TopicService {
 				.filter((r) => r.id)
 				.map((r) => {
 					const existing = existingResources.find((er) => er.id === r.id);
-					if (!existing)
-						throw new ServiceError("RESOURCE_NOT_FOUND_ON_TOPIC");
+					if (!existing) throw new ServiceError("RESOURCE_NOT_FOUND_ON_TOPIC");
 					return { existing, ...r };
 				});
 
