@@ -226,59 +226,25 @@ describe("TopicRepository", () => {
     expect(fetchedV3).toBeNull();
   });
 
-  // NEW TEST: recursive children fetch
-  it("should fetch topic with all children recursively", () => {
-    const parent = new Topic({
-      id: randomUUID(),
-      topicKey: "parent-key",
-      name: "Parent Topic",
-      version: 1,
-      createdAt: new Date(),
+  it("should return null if topic not found", () => {
+    const result = repo.findTreeIdsById("nonexistent");
+    expect(result).toBeNull();
+  });
+
+  it("should return a nested tree of IDs", () => {
+    db.prepare("INSERT INTO topics (id, parentTopicId) VALUES (?, ?)").run("root", null);
+    db.prepare("INSERT INTO topics (id, parentTopicId) VALUES (?, ?)").run("child1", "root");
+    db.prepare("INSERT INTO topics (id, parentTopicId) VALUES (?, ?)").run("child2", "root");
+    db.prepare("INSERT INTO topics (id, parentTopicId) VALUES (?, ?)").run("grandchild1", "child1");
+
+    const result = repo.findTreeIdsById("root");
+
+    expect(result).toEqual({
+      id: "root",
+      children: [
+        { id: "child1", children: [{ id: "grandchild1", children: [] }] },
+        { id: "child2", children: [] },
+      ],
     });
-
-    const child1 = new Topic({
-      id: randomUUID(),
-      topicKey: "child1-key",
-      name: "Child 1",
-      version: 1,
-      parentTopicId: parent.id,
-      createdAt: new Date(),
-    });
-
-    const child2 = new Topic({
-      id: randomUUID(),
-      topicKey: "child2-key",
-      name: "Child 2",
-      version: 1,
-      parentTopicId: parent.id,
-      createdAt: new Date(),
-    });
-
-    const grandChild = new Topic({
-      id: randomUUID(),
-      topicKey: "grandchild-key",
-      name: "Grandchild",
-      version: 1,
-      parentTopicId: child1.id,
-      createdAt: new Date(),
-    });
-
-    repo.create(parent);
-    repo.create(child1);
-    repo.create(child2);
-    repo.create(grandChild);
-
-    const result = repo.getChildrenRecursive(parent.id);
-
-    expect(result).not.toBeNull();
-    expect(result?.children).toHaveLength(2);
-
-    const child1Fetched = result?.children?.find((c) => c.id === child1.id);
-    const child2Fetched = result?.children?.find((c) => c.id === child2.id);
-
-    expect(child1Fetched?.children).toHaveLength(1);
-    expect(child1Fetched?.children?.[0].id).toBe(grandChild.id);
-
-    expect(child2Fetched?.children).toHaveLength(0);
   });
 });

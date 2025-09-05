@@ -31,7 +31,7 @@ describe("TopicController", () => {
       getTopicById: jest.fn(),
       deleteTopicById: jest.fn(),
       getTopicByVersion: jest.fn(),
-      getTopicTreeById: jest.fn(),
+      findTreeById: jest.fn(),
     } as unknown as jest.Mocked<TopicService>;
 
     controller = new TopicController(mockService);
@@ -187,47 +187,32 @@ describe("TopicController", () => {
     });
   });
 
-  describe("getTopicTree", () => {
-    it("should return topic tree successfully", () => {
-      const topicTree: TopicResponse = {
-        id: "t1",
-        topicId: "t1",
-        name: "Topic 1",
-        version: 1,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-        children: [],
-        resources: [],
-        parent: undefined,
-      };
-      mockService.getTopicTreeById.mockReturnValue(topicTree);
+describe("getTopicTree", () => {
+  it("should return 404 if topic not found", () => {
+    mockService.findTreeById.mockImplementation(() => { throw new Error("TOPIC_NOT_FOUND"); });
 
-      controller.getTopicTree({ params: { id: "t1" } } as any, mockRes);
+    controller.getTopicTree({ params: { id: "root" } } as any, mockRes);
 
-      expect(mockService.getTopicTreeById).toHaveBeenCalledWith("t1");
-      expect(mockRes.json).toHaveBeenCalledWith(topicTree);
-    });
-
-    it("should return 404 if topic not found", () => {
-      mockService.getTopicTreeById.mockImplementation(() => {
-        throw new Error("TOPIC_NOT_FOUND");
-      });
-
-      controller.getTopicTree({ params: { id: "t1" } } as any, mockRes);
-
-      expect(mockRes.status).toHaveBeenCalledWith(404);
-      expect(mockRes.json).toHaveBeenCalledWith({ error: "TOPIC_NOT_FOUND" });
-    });
-
-    it("should return 500 for other errors", () => {
-      mockService.getTopicTreeById.mockImplementation(() => {
-        throw new Error("Some other error");
-      });
-
-      controller.getTopicTree({ params: { id: "t1" } } as any, mockRes);
-
-      expect(mockRes.status).toHaveBeenCalledWith(500);
-      expect(mockRes.json).toHaveBeenCalledWith({ error: "INTERNAL_SERVER_ERROR" });
-    });
+    expect(mockRes.status).toHaveBeenCalledWith(404);
+    expect(mockRes.json).toHaveBeenCalledWith({ error: "TOPIC_NOT_FOUND" });
   });
+
+  it("should return 500 on unknown error", () => {
+    mockService.findTreeById.mockImplementation(() => { throw new Error("SOME_ERROR"); });
+
+    controller.getTopicTree({ params: { id: "root" } } as any, mockRes);
+
+    expect(mockRes.status).toHaveBeenCalledWith(500);
+    expect(mockRes.json).toHaveBeenCalledWith({ error: "INTERNAL_SERVER_ERROR" });
+  });
+
+  it("should return tree on success", () => {
+    const mockTree = { id: "root", children: [{ id: "child1", children: [] }] };
+    mockService.findTreeById.mockReturnValue(mockTree);
+
+    controller.getTopicTree({ params: { id: "root" } } as any, mockRes);
+
+    expect(mockRes.json).toHaveBeenCalledWith(mockTree);
+  });
+});
 });

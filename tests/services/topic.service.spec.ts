@@ -1,8 +1,5 @@
-// tests/services/topic.service.spec.ts
 import { TopicService } from "../../src/services/topic.service";
 import { Topic } from "../../src/entities/Topic";
-import { Resource } from "../../src/entities/Resource";
-import { ResourceType } from "../../src/entities/enum/ResourceType";
 
 describe("TopicService", () => {
   let service: TopicService;
@@ -17,7 +14,7 @@ describe("TopicService", () => {
       findByIdWithChildren: jest.fn(),
       deleteById: jest.fn(),
       findByTopicKeyAndVersion: jest.fn(),
-      findTreeById: jest.fn(),
+      findTreeIdsById: jest.fn(),
     };
 
     mockResourceRepo = {
@@ -108,27 +105,21 @@ describe("TopicService", () => {
     });
   });
 
-describe("getTopicTreeById", () => {
-  it("should return topic response when topic exists", () => {
-    const child = new Topic({ id: "c1", topicKey: "c1key", name: "Child", createdAt: new Date() });
-    const parent = new Topic({ id: "p1", topicKey: "p1key", name: "Parent", createdAt: new Date() });
-    parent.addChild(child);
-
-    mockTopicRepo.findTreeById.mockReturnValue(parent);
-
-    const result = service.getTopicTreeById("p1");
-
-    expect(mockTopicRepo.findTreeById).toHaveBeenCalledWith("p1");
-    expect(result.id).toBe(parent.id);
-    expect(result.children).toHaveLength(1);
-    expect(result.children?.[0].id).toBe(child.id);
+describe("TopicService - getTopicTreeById", () => {
+  it("should throw if topic not found", () => {
+    mockTopicRepo.findTreeIdsById.mockReturnValue(null);
+    expect(() => service.findTreeById("root")).toThrow("TOPIC_NOT_FOUND");
   });
 
-  it("should throw TOPIC_NOT_FOUND if topic does not exist", () => {
-    mockTopicRepo.findTreeById.mockReturnValue(null);
+  it("should return tree when found", () => {
+    const mockTree = { id: "root", children: [{ id: "child1", children: [] }] };
+    mockTopicRepo.findTreeIdsById.mockReturnValue(mockTree);
 
-    expect(() => service.getTopicTreeById("nonexistent")).toThrow("TOPIC_NOT_FOUND");
-    expect(mockTopicRepo.findTreeById).toHaveBeenCalledWith("nonexistent");
+    const result = service.findTreeById("root");
+
+    expect(result).toEqual(mockTree);
+    expect(mockTopicRepo.findTreeIdsById).toHaveBeenCalledWith("root");
   });
+
 });
 });

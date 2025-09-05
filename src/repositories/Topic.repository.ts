@@ -2,6 +2,7 @@
 import type { SQLiteConnection } from "../config/db/SQLiteConnection";
 import type { Resource } from "../entities/Resource";
 import { Topic } from "../entities/Topic";
+import type { TopicTreeNode } from "../responses/TopicTreeNode";
 import type { ResourceRepository } from "./Resource.repository";
 
 export class TopicRepository {
@@ -145,36 +146,25 @@ export class TopicRepository {
 		});
 	}
 
-	findTreeById(id: string): Topic | null {
-		const topic = this.findById(id);
+	findTreeIdsById(id: string): TopicTreeNode | null {
+		const topic = this.db
+			.prepare("SELECT id FROM topics WHERE id = ?")
+			.get(id) as any;
 		if (!topic) return null;
 
-		return this.getChildrenRecursive(topic.id);
+		return this.getChildrenIdsRecursive(topic.id);
 	}
 
-getChildrenRecursive(id: string): Topic | null {
-  const topic = this.findById(id);
-  if (!topic) return null;
+	private getChildrenIdsRecursive(id: string): TopicTreeNode {
+		const childrenRows = this.db
+			.prepare("SELECT id FROM topics WHERE parentTopicId = ?")
+			.all(id) as { id: string }[];
 
-  const rows = this.db
-    .prepare("SELECT * FROM topics WHERE parentTopicId = ?")
-    .all(topic.id) as any[];
-
-  topic.children = rows.map((row) => {
-    const child = new Topic({
-      id: row.id,
-      topicKey: row.topicKey,
-      name: row.name,
-      content: row.content,
-      version: row.version,
-      parentTopicId: row.parentTopicId,
-      createdAt: new Date(row.createdAt),
-      updatedAt: row.updatedAt ? new Date(row.updatedAt) : undefined,
-    });
-    return this.getChildrenRecursive(child.id) ?? child;
-  });
-
-  return topic;
-}
-
+		return {
+			id,
+			children: childrenRows.map((child) =>
+				this.getChildrenIdsRecursive(child.id),
+			),
+		};
+	}
 }

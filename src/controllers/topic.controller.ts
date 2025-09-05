@@ -2,6 +2,7 @@
 import type { Request, Response } from "express";
 import { ErrorTypes } from "../responses/ErrorTypes";
 import { Messages } from "../responses/Messages";
+import type { TopicTreeNode } from "../responses/TopicTreeNode";
 import type { TopicService } from "../services/topic.service";
 
 export class TopicController {
@@ -86,8 +87,8 @@ export class TopicController {
 		const { id } = req.params;
 
 		try {
-			const topicTree = this.topicService.getTopicTreeById(id);
-			return res.json(topicTree);
+			const tree: TopicTreeNode = this.topicService.findTreeById(id);
+			return res.json(tree);
 		} catch (err: any) {
 			console.error(err);
 

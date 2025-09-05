@@ -14,6 +14,7 @@ import {
 import type { ResourceRepository } from "../repositories/Resource.repository";
 import type { TopicRepository } from "../repositories/Topic.repository";
 import type { TopicResponse } from "../responses/TopicResponse";
+import type { TopicTreeNode } from "../responses/TopicTreeNode";
 
 export class TopicService {
 	constructor(
@@ -127,10 +128,9 @@ export class TopicService {
 		return topic;
 	}
 
-	getTopicTreeById(id: string): TopicResponse {
-		const topic = this.topicRepo.findTreeById(id);
-		if (!topic) throw new Error("TOPIC_NOT_FOUND");
-
-		return toTopicResponse(topic, [], true);
+	findTreeById(id: string): TopicTreeNode {
+		const tree = this.topicRepo.findTreeIdsById(id);
+		if (!tree) throw new Error("TOPIC_NOT_FOUND");
+		return tree;
 	}
 }
