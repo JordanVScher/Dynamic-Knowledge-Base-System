@@ -68,3 +68,22 @@ INSERT INTO resources (id, topicId, url, description, type, createdAt, updatedAt
 ('4', '5', 'https://www.w3schools.com/sql/', 'SQL Tutorial', 'article', datetime('now'), datetime('now')),
 ('5', '6', 'https://www.mongodb.com/nosql-explained', 'NoSQL Overview', 'article', datetime('now'), datetime('now')),
 ('6', '1', 'https://www.freecodecamp.org/news/learn-to-code/', 'General Programming Guide', 'article', datetime('now'), datetime('now'));
+
+-- Root: Programming
+INSERT INTO topics (id, topicKey, name, content, version, parentTopicId, createdAt, updatedAt) VALUES
+('11111111-1111-1111-1111-111111111111', 'aaaa1111-aaaa-1111-aaaa-111111111111', 'Programming', 'All about programming languages', 1, NULL, datetime('now'), datetime('now'));
+
+-- Level 2 under Programming
+INSERT INTO topics (id, topicKey, name, content, version, parentTopicId, createdAt, updatedAt) VALUES
+('22222222-2222-2222-2222-222222222222', 'bbbb2222-bbbb-2222-bbbb-222222222222', 'JavaScript', 'JavaScript language and frameworks', 1, '11111111-1111-1111-1111-111111111111', datetime('now'), datetime('now')),
+('33333333-3333-3333-3333-333333333333', 'cccc3333-cccc-3333-cccc-333333333333', 'Python', 'Python language and frameworks', 1, '11111111-1111-1111-1111-111111111111', datetime('now'), datetime('now'));
+
+-- Level 3 under JavaScript
+INSERT INTO topics (id, topicKey, name, content, version, parentTopicId, createdAt, updatedAt) VALUES
+('44444444-4444-4444-4444-444444444444', 'dddd4444-dddd-4444-dddd-444444444444', 'Node.js', 'Node.js runtime and ecosystem', 1, '22222222-2222-2222-2222-222222222222', datetime('now'), datetime('now')),
+('55555555-5555-5555-5555-555555555555', 'eeee5555-eeee-5555-eeee-555555555555', 'React', 'React library for UI development', 1, '22222222-2222-2222-2222-222222222222', datetime('now'), datetime('now'));
+
+-- Level 3 under Python
+INSERT INTO topics (id, topicKey, name, content, version, parentTopicId, createdAt, updatedAt) VALUES
+('66666666-6666-6666-6666-666666666666', 'ffff6666-ffff-6666-ffff-666666666666', 'Django', 'Django web framework', 1, '33333333-3333-3333-3333-333333333333', datetime('now'), datetime('now')),
+('77777777-7777-7777-7777-777777777777', 'gggg7777-gggg-7777-gggg-777777777777', 'Flask', 'Flask micro framework', 1, '33333333-3333-3333-3333-333333333333', datetime('now'), datetime('now'));

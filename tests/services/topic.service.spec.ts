@@ -17,6 +17,7 @@ describe("TopicService", () => {
       findByIdWithChildren: jest.fn(),
       deleteById: jest.fn(),
       findByTopicKeyAndVersion: jest.fn(),
+      findTreeById: jest.fn(),
     };
 
     mockResourceRepo = {
@@ -106,4 +107,28 @@ describe("TopicService", () => {
       expect(mockTopicRepo.deleteById).toHaveBeenCalledWith("id1");
     });
   });
+
+describe("getTopicTreeById", () => {
+  it("should return topic response when topic exists", () => {
+    const child = new Topic({ id: "c1", topicKey: "c1key", name: "Child", createdAt: new Date() });
+    const parent = new Topic({ id: "p1", topicKey: "p1key", name: "Parent", createdAt: new Date() });
+    parent.addChild(child);
+
+    mockTopicRepo.findTreeById.mockReturnValue(parent);
+
+    const result = service.getTopicTreeById("p1");
+
+    expect(mockTopicRepo.findTreeById).toHaveBeenCalledWith("p1");
+    expect(result.id).toBe(parent.id);
+    expect(result.children).toHaveLength(1);
+    expect(result.children?.[0].id).toBe(child.id);
+  });
+
+  it("should throw TOPIC_NOT_FOUND if topic does not exist", () => {
+    mockTopicRepo.findTreeById.mockReturnValue(null);
+
+    expect(() => service.getTopicTreeById("nonexistent")).toThrow("TOPIC_NOT_FOUND");
+    expect(mockTopicRepo.findTreeById).toHaveBeenCalledWith("nonexistent");
+  });
+});
 });

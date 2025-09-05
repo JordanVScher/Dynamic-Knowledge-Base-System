@@ -124,7 +124,6 @@ export class TopicRepository {
 		});
 	}
 
-	// src/repositories/Topic.repository.ts
 	findByTopicKeyAndVersion(topicKey: string, version: number): Topic | null {
 		const row = this.db
 			.prepare(
@@ -145,4 +144,37 @@ export class TopicRepository {
 			updatedAt: row.updatedAt ? new Date(row.updatedAt) : undefined,
 		});
 	}
+
+	findTreeById(id: string): Topic | null {
+		const topic = this.findById(id);
+		if (!topic) return null;
+
+		return this.getChildrenRecursive(topic.id);
+	}
+
+getChildrenRecursive(id: string): Topic | null {
+  const topic = this.findById(id);
+  if (!topic) return null;
+
+  const rows = this.db
+    .prepare("SELECT * FROM topics WHERE parentTopicId = ?")
+    .all(topic.id) as any[];
+
+  topic.children = rows.map((row) => {
+    const child = new Topic({
+      id: row.id,
+      topicKey: row.topicKey,
+      name: row.name,
+      content: row.content,
+      version: row.version,
+      parentTopicId: row.parentTopicId,
+      createdAt: new Date(row.createdAt),
+      updatedAt: row.updatedAt ? new Date(row.updatedAt) : undefined,
+    });
+    return this.getChildrenRecursive(child.id) ?? child;
+  });
+
+  return topic;
+}
+
 }

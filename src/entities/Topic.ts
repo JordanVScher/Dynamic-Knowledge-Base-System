@@ -9,7 +9,7 @@ export class Topic implements ITopic {
 	public parentTopicId?: string | null;
 	public readonly createdAt: Date;
 	public updatedAt?: Date;
-	public children: ITopic[] = []; // Composite
+	public children: ITopic[] = [];
 
 	constructor(params: {
 		id: string;
@@ -20,6 +20,7 @@ export class Topic implements ITopic {
 		parentTopicId?: string | null;
 		createdAt?: Date;
 		updatedAt?: Date;
+    children?: Topic[];
 	}) {
 		this.id = params.id;
 		this.topicKey = params.topicKey;
@@ -29,6 +30,7 @@ export class Topic implements ITopic {
 		this.parentTopicId = params.parentTopicId ?? null;
 		this.createdAt = params.createdAt ?? new Date();
 		this.updatedAt = params.updatedAt;
+    this.children = params.children ?? [];
 	}
 
 	// Composite methods

@@ -81,4 +81,21 @@ export class TopicController {
 			return res.status(500).json({ error: "INTERNAL_SERVER_ERROR" });
 		}
 	};
+
+	getTopicTree = (req: Request, res: Response) => {
+		const { id } = req.params;
+
+		try {
+			const topicTree = this.topicService.getTopicTreeById(id);
+			return res.json(topicTree);
+		} catch (err: any) {
+			console.error(err);
+
+			if (err.message === "TOPIC_NOT_FOUND") {
+				return res.status(404).json({ error: "TOPIC_NOT_FOUND" });
+			}
+
+			return res.status(500).json({ error: "INTERNAL_SERVER_ERROR" });
+		}
+	};
 }

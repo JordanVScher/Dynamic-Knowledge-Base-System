@@ -1,8 +1,7 @@
-// src/services/topic.service.ts
 import type { CreateTopicRequestDTO } from "../dtos/CreateTopicRequestDTO";
 import type { TopicUpdateDTO } from "../dtos/topic-update.dto";
 import type { Resource } from "../entities/Resource";
-import { Topic } from "../entities/Topic";
+import type { Topic } from "../entities/Topic";
 import {
 	bulkCreateResources,
 	bulkUpdateResources,
@@ -122,9 +121,16 @@ export class TopicService {
 		this.topicRepo.deleteById(id);
 	}
 
-getTopicByVersion(topicKey: string, version: number): Topic {
-    const topic = this.topicRepo.findByTopicKeyAndVersion(topicKey, version);
-    if (!topic) throw new Error("TOPIC_VERSION_NOT_FOUND");
-    return topic;
-}
+	getTopicByVersion(topicKey: string, version: number): Topic {
+		const topic = this.topicRepo.findByTopicKeyAndVersion(topicKey, version);
+		if (!topic) throw new Error("TOPIC_VERSION_NOT_FOUND");
+		return topic;
+	}
+
+	getTopicTreeById(id: string): TopicResponse {
+		const topic = this.topicRepo.findTreeById(id);
+		if (!topic) throw new Error("TOPIC_NOT_FOUND");
+
+		return toTopicResponse(topic, [], true);
+	}
 }

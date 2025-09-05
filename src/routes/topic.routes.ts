@@ -30,10 +30,14 @@ router.get("/:id", authorize("view"), controller.getTopicById);
 
 router.delete("/:id", authorize("delete"), controller.deleteTopicById);
 
+router.get("/tree/:id", authorize("view"), controller.getTopicTree);
+
+
 router.get(
 	"/:topicKey/:version",
 	authorize("view"),
 	controller.getTopicByVersion,
 );
+
 
 export default router;

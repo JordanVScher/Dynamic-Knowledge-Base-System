@@ -111,7 +111,6 @@ describe("TopicRepository", () => {
 
     resourceRepo.createMany([existingResource]);
 
-    // Create updated topic for new version
     const updatedTopic = new Topic({
       id: randomUUID(), // new topic version
       topicKey: topic.topicKey,
@@ -122,7 +121,6 @@ describe("TopicRepository", () => {
       updatedAt: new Date(),
     });
 
-    // All resources for new version must have new IDs
     const newResource = new Resource({
       id: randomUUID(),
       topicId: updatedTopic.id,
@@ -132,7 +130,6 @@ describe("TopicRepository", () => {
     });
 
     const result = repo.update(updatedTopic, [
-      // re-create old resource for new topic version with new ID
       new Resource({
         ...existingResource,
         id: randomUUID(),
@@ -174,7 +171,6 @@ describe("TopicRepository", () => {
     const fetchedParent = repo.findById(parent.id);
     const fetchedChild = repo.findById(child.id);
 
-    // Manually attach child to parent for test verification
     if (fetchedParent) fetchedParent.addChild(fetchedChild!);
 
     expect(fetchedParent?.children).toHaveLength(1);
@@ -197,42 +193,92 @@ describe("TopicRepository", () => {
     expect(repo.findById(topic.id)).toBeNull();
   });
 
-it("should fetch a specific topic version by topicKey and version", () => {
-  const topicKey = "versioned-key";
+  it("should fetch a specific topic version by topicKey and version", () => {
+    const topicKey = "versioned-key";
 
-  // Create version 1
-  const topicV1 = new Topic({
-    id: randomUUID(),
-    topicKey,
-    name: "Version 1",
-    version: 1,
-    createdAt: new Date(),
+    const topicV1 = new Topic({
+      id: randomUUID(),
+      topicKey,
+      name: "Version 1",
+      version: 1,
+      createdAt: new Date(),
+    });
+    repo.create(topicV1);
+
+    const topicV2 = new Topic({
+      id: randomUUID(),
+      topicKey,
+      name: "Version 2",
+      version: 2,
+      createdAt: new Date(),
+    });
+    repo.update(topicV2);
+
+    const fetchedV1 = repo.findByTopicKeyAndVersion(topicKey, 1);
+    expect(fetchedV1).not.toBeNull();
+    expect(fetchedV1?.name).toBe("Version 1");
+
+    const fetchedV2 = repo.findByTopicKeyAndVersion(topicKey, 2);
+    expect(fetchedV2).not.toBeNull();
+    expect(fetchedV2?.name).toBe("Version 2");
+
+    const fetchedV3 = repo.findByTopicKeyAndVersion(topicKey, 3);
+    expect(fetchedV3).toBeNull();
   });
-  repo.create(topicV1);
 
-  // Create version 2
-  const topicV2 = new Topic({
-    id: randomUUID(),
-    topicKey,
-    name: "Version 2",
-    version: 2,
-    createdAt: new Date(),
+  // NEW TEST: recursive children fetch
+  it("should fetch topic with all children recursively", () => {
+    const parent = new Topic({
+      id: randomUUID(),
+      topicKey: "parent-key",
+      name: "Parent Topic",
+      version: 1,
+      createdAt: new Date(),
+    });
+
+    const child1 = new Topic({
+      id: randomUUID(),
+      topicKey: "child1-key",
+      name: "Child 1",
+      version: 1,
+      parentTopicId: parent.id,
+      createdAt: new Date(),
+    });
+
+    const child2 = new Topic({
+      id: randomUUID(),
+      topicKey: "child2-key",
+      name: "Child 2",
+      version: 1,
+      parentTopicId: parent.id,
+      createdAt: new Date(),
+    });
+
+    const grandChild = new Topic({
+      id: randomUUID(),
+      topicKey: "grandchild-key",
+      name: "Grandchild",
+      version: 1,
+      parentTopicId: child1.id,
+      createdAt: new Date(),
+    });
+
+    repo.create(parent);
+    repo.create(child1);
+    repo.create(child2);
+    repo.create(grandChild);
+
+    const result = repo.getChildrenRecursive(parent.id);
+
+    expect(result).not.toBeNull();
+    expect(result?.children).toHaveLength(2);
+
+    const child1Fetched = result?.children?.find((c) => c.id === child1.id);
+    const child2Fetched = result?.children?.find((c) => c.id === child2.id);
+
+    expect(child1Fetched?.children).toHaveLength(1);
+    expect(child1Fetched?.children?.[0].id).toBe(grandChild.id);
+
+    expect(child2Fetched?.children).toHaveLength(0);
   });
-  repo.update(topicV2);
-
-  // Fetch version 1
-  const fetchedV1 = repo.findByTopicKeyAndVersion(topicKey, 1);
-  expect(fetchedV1).not.toBeNull();
-  expect(fetchedV1?.name).toBe("Version 1");
-
-  // Fetch version 2
-  const fetchedV2 = repo.findByTopicKeyAndVersion(topicKey, 2);
-  expect(fetchedV2).not.toBeNull();
-  expect(fetchedV2?.name).toBe("Version 2");
-
-  // Fetch non-existent version
-  const fetchedV3 = repo.findByTopicKeyAndVersion(topicKey, 3);
-  expect(fetchedV3).toBeNull();
-});
-
 });
